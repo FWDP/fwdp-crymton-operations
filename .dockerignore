@@ -1,0 +1,18 @@
+# Allow only application build inputs.
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!postcss.config.mjs
+!tsconfig.json
+!app/
+!app/**
+!components/
+!components/**
+!lib/
+!lib/**
+# Spreadsheets and local configuration stay outside every build stage.
+**/*.xlsx
+**/*.xls
+**/*.xlsm
+**/.env*

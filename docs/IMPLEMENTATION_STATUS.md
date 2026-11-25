@@ -1,0 +1,20 @@
+# Implementation status
+
+The browser demo covers linked projects, purchase orders, receiving, inventory and material returns, progress billing, payment references, retention releases, expenses, client and supplier directories, subcontractor balances, assets, vehicles, maintenance, and operational reports. Users can import a previewed project worksheet, export filtered results, and print purchase orders and reports. The learning experience includes welcome, a guided tour, context help, searchable articles, glossary, feedback export, role filters, and action-driven tutorials.
+
+## Demonstration limits and follow-up work
+
+- Browser-local persistence and role controls simulate a single-user demo. Shared records, server-side permissions, authenticated users, durable audit history, and concurrency controls require a production service.
+- Project and maintenance calendars offer month navigation and a dated agenda. Documents are external links. Vehicles support trip records, renewal reminders, and fuel expenses. Registration renewals still take place outside the app.
+- Purchase orders support stocked materials and non-stock lines. Non-stock receipt costs are recorded as project expenses. The demo has no supplier disbursement ledger.
+- Financial reporting uses provisional tax and stock costing rules. Tax adjustments are informational on bills. Production finance rules and workbook parity require client sign-off.
+- The Excel preview imports selected project fields from the first sheet against existing clients. It leaves historical billing, supplier payments, and monthly expense migration for separate work. The consolidated tracker maps workbook concepts to a flat report.
+- Tours and tutorials cover core demo tasks. The role filter groups the available tutorials without a separate learning curriculum for each staff profile.
+
+## FWDP deployment preparation
+
+The production application supports a configurable port, a non-root Docker runtime, Compose loopback publishing and health monitoring, and PM2 supervision. Demo fixtures are generated from `lib/seed.ts`. The private workbook in `docs/reference` is outside the public asset tree and the Docker build context. The live hostname, DNS, and Tunnel are awaiting FWDP infrastructure approval. [Self-hosted deployment](SELF_HOSTED_DEPLOYMENT.md)
+
+Production smoke testing includes a loopback HTTPS reverse proxy with the exact planned hostname, synthetic Excel import and export, and browser persistence after reload. FWDP's live DNS, TLS certificate, edge policy, and Tunnel connectivity require validation after Chen applies the approved routing.
+
+The production dependency audit flags the npm `xlsx` package for spreadsheet parsing advisories. The app uses it to generate downloads. Uploaded workbooks are parsed with `read-excel-file`. Review the dependency finding before opening the demo to its intended audience.
