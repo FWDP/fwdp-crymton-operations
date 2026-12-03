@@ -15,8 +15,8 @@ export type Field = {
 export const options = (values: readonly string[]) => values.map(value=>({value,label:value}))
 export const records = (values: {id:string;name:string}[]) => values.map(row=>({value:row.id,label:row.name}))
 
-export function Editor({ title, fields, defaults, close, submit, items, orderLines, submitLabel='Save record' }: {
-  title:string; fields:Field[]; defaults?:Values; close:()=>void; submit:(values:Values,lines:OrderLine[])=>void; items?:Item[]; orderLines?:OrderLine[]; submitLabel?:string
+export function Editor({ title, fields, defaults, close, submit, items, orderLines, extra, submitLabel='Save record' }: {
+  title:string; fields:Field[]; defaults?:Values; close:()=>void; submit:(values:Values,lines:OrderLine[])=>void; items?:Item[]; orderLines?:OrderLine[]; extra?:React.ReactNode; submitLabel?:string
 }) {
   const { register, handleSubmit, setError, formState:{errors,isDirty} } = useForm<Values>({defaultValues:defaults})
   const [lines,setLines] = useState<OrderLine[]>(orderLines ?? [{item:'',quantity:1,cost:0,received:0}])
@@ -58,7 +58,7 @@ export function Editor({ title, fields, defaults, close, submit, items, orderLin
   return <Modal title={title} onClose={dismiss}><form noValidate onSubmit={save}>
     <div className="form-grid">{fields.map(field=><div className={'field '+(field.type==='textarea'?'wide':'')} key={field.key}>
       <label htmlFor={'field-'+field.key}>{field.label}{field.optional?'':' *'}{field.help&&<abbr title={field.help} aria-label={field.help}><HelpCircle size={13}/></abbr>}</label>
-      {field.options?<select id={'field-'+field.key} {...register(field.key)}><option value="">Select {field.label.toLowerCase()}</option>{field.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:field.type==='textarea'?<textarea id={'field-'+field.key} rows={3} {...register(field.key)}/>:<input id={'field-'+field.key} type={field.type??'text'} min={field.min} max={field.max} step={field.step??(field.type==='number'?0.01:undefined)} {...register(field.key)}/>}
+      {field.options?<select id={'field-'+field.key} {...register(field.key)}><option value="">Select {field.label.toLowerCase()}</option>{field.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:field.type==='textarea'?<textarea id={'field-'+field.key} rows={3} {...register(field.key)}/>:<input id={'field-'+field.key} defaultValue={defaults?.[field.key]} type={field.type??'text'} min={field.min} max={field.max} step={field.step??(field.type==='number'?0.01:undefined)} {...register(field.key)}/>}
       {errors[field.key]?.message&&<small className="error">{errors[field.key]?.message}</small>}
     </div>)}</div>
     {items&&<div className="order-lines"><h3>Order line items</h3>{lines.map((line,i)=><div className="line-editor" key={i}>
@@ -68,6 +68,7 @@ export function Editor({ title, fields, defaults, close, submit, items, orderLin
       <Button aria-label="Remove line" variant="ghost" type="button" disabled={lines.length===1} onClick={()=>{setDirtyLines(true);setLines(lines.filter((_,j)=>i!==j))}}><Trash2 size={16}/></Button>
       {line.description!==undefined&&!line.item&&<label className="line-description">Item or service description<input value={line.description} onChange={e=>updateLine(i,{description:e.target.value})}/></label>}
     </div>)}<Button type="button" variant="outline"  onClick={()=>{setDirtyLines(true);setLines([...lines,{item:'',quantity:1,cost:0,received:0}])}}><Plus size={15}/> Add line</Button></div>}
+    {extra}
     {errors.root?.message&&<p role="alert" className="error form-error">{errors.root.message}</p>}
     <div className="modal-footer"><Button type="button" variant="outline" onClick={dismiss}>Cancel</Button><Button type="submit">{submitLabel}</Button></div>
   </form></Modal>

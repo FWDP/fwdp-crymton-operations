@@ -18,3 +18,7 @@ The production application supports a configurable port, a non-root Docker runti
 Production smoke testing includes a loopback HTTPS reverse proxy with the exact planned hostname, synthetic Excel import and export, and browser persistence after reload. FWDP's live DNS, TLS certificate, edge policy, and Tunnel connectivity require validation after Chen applies the approved routing.
 
 The production dependency audit flags the npm `xlsx` package for spreadsheet parsing advisories. The app uses it to generate downloads. Uploaded workbooks are parsed with `read-excel-file`. Review the dependency finding before opening the demo to its intended audience.
+
+## Phase 1 edition
+
+Phase 1 is the default presentation build on branch `feature/crymton-phase-1-demo`. Full-system commit `9ec0734` remains the reference baseline. Phase 1 adds customer POs, purchase requests and one-time conversion, individual personnel budgets and subcontractor billing. It simplifies customer billing and removes out-of-scope modules from accessible routes and Phase 1 content. See the [Phase 1 scope matrix](PHASE_1_SCOPE_MATRIX.md).

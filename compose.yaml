@@ -1,7 +1,10 @@
 services:
   crymton:
     image: ${CRYMTON_IMAGE:-crymton:local}
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_EDITION: ${NEXT_PUBLIC_APP_EDITION:-phase1}
     init: true
     restart: unless-stopped
     ports:

@@ -7,7 +7,8 @@ COPY app ./app
 COPY components ./components
 COPY lib ./lib
 COPY next.config.ts postcss.config.mjs tsconfig.json ./
-RUN npm run build
+ARG NEXT_PUBLIC_APP_EDITION=phase1
+RUN NEXT_PUBLIC_APP_EDITION="$NEXT_PUBLIC_APP_EDITION" npm run build
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
