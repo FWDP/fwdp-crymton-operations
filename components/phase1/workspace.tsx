@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Bell, BookOpen, ChevronRight, CircleHelp, Hexagon, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from 'lucide-react'
-import { phaseNavigation, phaseLabels } from '@/lib/edition'
+import { ArrowRight, Bell, BookOpen, ChevronRight, CircleHelp, Hexagon, LockKeyhole, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from 'lucide-react'
+import { phaseNavigation, phaseLabels, phaseFutureUpgrades } from '@/lib/edition'
 import { navigation } from '@/lib/navigation'
 import { roles, today } from '@/lib/domain'
 import { usePhase } from '@/lib/phase1/store'
@@ -82,7 +82,22 @@ export function PhaseWorkspace({route,id}:{route:string;id?:string}) {
       <nav className="sidebar-nav" aria-label="Main navigation">{phaseNavigation.map(group=><section key={group.name}><h2>{group.name}</h2>{group.links.map(([key,label])=>{
         const Icon=iconByRoute[key]??iconByRoute[alias[key]]??BookOpen
         return <Link href={pageHref(key)} key={key} title={label} aria-label={label} aria-current={route===key?'page':undefined} className={(route===key?'active':'')+(spotlight&&key===route?' phase-tour-highlight':'')} onClick={()=>setMobile(false)}><Icon size={17}/><span>{label}</span>{route===key&&<i/>}</Link>
-      })}</section>)}</nav>
+      })}</section>)}
+        <section aria-label="Future Upgrades">
+          <h2>Future Upgrades</h2>
+          <span id="phase-upgrade-availability" hidden>Available as Future Upgrade</span>
+          <ul className="phase-upgrade-list">
+            {phaseFutureUpgrades.map(([key,label])=>{
+              const Icon=iconByRoute[key]??BookOpen
+              return <li key={key} title="Available as Future Upgrade" aria-label={label} aria-describedby="phase-upgrade-availability">
+                <Icon size={17} aria-hidden="true"/>
+                <span>{label}</span>
+                <LockKeyhole className="phase-upgrade-lock" size={12} aria-hidden="true"/>
+              </li>
+            })}
+          </ul>
+        </section>
+      </nav>
       <div className="sidebar-footer"><span className="online-dot"/><span>Phase 1 Demo</span><Button variant="ghost" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen size={16}/>:<PanelLeftClose size={16}/>}</Button></div>
     </aside>
     <div className="workspace-main">

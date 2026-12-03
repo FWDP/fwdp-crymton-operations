@@ -154,7 +154,17 @@ test('edition isolation, tour, contextual help, and reset',async({page})=>{
   await button(page,'Next').click()
   await expect(dialog(page)).toContainText('Project monitoring')
   await button(page,'Skip tour').click()
-  await expect(page.getByRole('navigation').getByText(/inventory|vehicles|maintenance|equipment/i)).toHaveCount(0)
+  const upgrades=page.getByRole('region',{name:'Future Upgrades'})
+  const labels=['Inventory Management','Equipment Management','Vehicle Management','Maintenance Management','Advanced Analytics']
+  await expect(upgrades.getByRole('listitem')).toHaveCount(labels.length)
+  for(const label of labels){
+    const item=upgrades.getByRole('listitem',{name:label,exact:true})
+    await expect(item).toBeVisible()
+    await expect(item).toHaveAttribute('title','Available as Future Upgrade')
+  }
+  await expect(upgrades.getByRole('link')).toHaveCount(0)
+  await expect(upgrades.getByRole('button')).toHaveCount(0)
+  await expect(page.getByRole('navigation').getByRole('link',{name:/inventory|vehicles|maintenance|equipment|advanced analytics/i})).toHaveCount(0)
   await button(page,'Search workspace').click()
   await page.getByLabel('Global search').fill('Full-only item')
   await expect(dialog(page)).toContainText('No matching records')
@@ -162,7 +172,7 @@ test('edition isolation, tour, contextual help, and reset',async({page})=>{
   await button(page,'Demo role and profile').click()
   await page.getByLabel('Demo role',{exact:true}).selectOption('Operations Staff')
   await button(page,'Done').click()
-  for(const route of ['/inventory','/issuances','/equipment','/vehicles','/maintenance','/sales','/expenses','/stock-transactions']){
+  for(const route of ['/inventory','/issuances','/equipment','/vehicles','/maintenance','/sales','/advanced-analytics','/expenses','/stock-transactions']){
     expect((await page.goto(route))?.status()).toBe(404)
   }
   await open(page,'/purchase-requests')

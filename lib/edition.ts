@@ -10,6 +10,14 @@ export const phaseNavigation = [
   { name:'Administration', links:[['reports','Reports'],['users','User Management'],['settings','Settings']] },
   { name:'Support', links:[['help','Help & Learning'],['demo','Demo Center']] },
 ]
+// Display-only entries. The Phase 1 route allowlist is derived from phaseNavigation.
+export const phaseFutureUpgrades = [
+  ['inventory','Inventory Management'],
+  ['equipment','Equipment Management'],
+  ['vehicles','Vehicle Management'],
+  ['maintenance','Maintenance Management'],
+  ['sales','Advanced Analytics'],
+] as const
 export const phaseLabels = Object.fromEntries(phaseNavigation.flatMap(g=>g.links))
 export const editionRoutes = edition==='full' ? knownRoutes : new Set(Object.keys(phaseLabels))
 export const editionPages = edition==='full' ? navigation.flatMap(g=>g.links.map(l=>l.route)) : Object.keys(phaseLabels)

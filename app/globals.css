@@ -242,3 +242,13 @@ dialog::backdrop{background:#0c172b85}
 .phase-tour{position:fixed;right:18px;bottom:18px;z-index:35;width:min(365px,calc(100vw - 36px))}
 .sidebar-nav .phase-tour-highlight{outline:2px solid #a4b8ff;outline-offset:-2px}
 .phase-tour-content> .page-intro h1{color:var(--link)}
+
+.phase-upgrade-list{list-style:none;margin:0;padding:0}
+.phase-upgrade-list li{display:flex;align-items:center;gap:9px;min-height:32px;padding:7px 8px;color:#a0a8b7;font-size:12px;line-height:1.2;cursor:default}
+.phase-upgrade-list svg{flex:none}
+.phase-upgrade-lock{margin-left:auto}
+@media(min-width:851px){
+  .collapsed .phase-upgrade-list li{justify-content:center;position:relative;padding:7px 0}
+  .collapsed .phase-upgrade-list li span{display:none}
+  .collapsed .phase-upgrade-lock{position:absolute;right:2px;bottom:4px;width:10px}
+}
