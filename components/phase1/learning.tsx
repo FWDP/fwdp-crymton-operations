@@ -8,15 +8,20 @@ import { Modal } from '../shared'
 import { paths, usePhase, type Path } from '@/lib/phase1/store'
 
 const names:Record<Path,string> = {
+  companies:'Add, Rename and Use a Customer Company',profile:'Configure the Company Profile',restore:'Restore Demo Data',
   dashboard:'Explore the Management Dashboard',project:'Create and Monitor a Project',customer:'Register a Customer Purchase Order',
   request:'Create a Purchase Request',conversion:'Convert a Purchase Request into a Supplier PO',assignment:'Assign Subcontractors and Allocate Personnel Budgets',
   contractor:'Monitor Subcontractor Billing and Payments',billing:'Create Customer Progress Billing',collection:'Record Customer Collections',
   reports:'Generate Management Reports',lifecycle:'Complete Phase 1 Business Lifecycle',
 }
 const steps:Record<string,[string,string]> = {
+  'new-clients':['clients','Open Customers, select New Customer, enter the Company name and contact details, then Save record.'],
+  'edit-clients':['clients','Open the company you added, select Edit record, change the Company name or contact details, and select Save record.'],
+  'edit-company-profile':['settings','As Administrator, open Settings → Edit company profile. Change the operating Company name, Business address, Phone or Email. To add a logo, select a PNG, JPEG or WebP under 512 KB. Select Save record.'],
+  'reset-demo-data':['settings','Try this in practice mode. Open Settings → Reset demo data, read the confirmation and choose Confirm reset to restore the sample records. Choose Cancel to keep your records.'],
   'view-dashboard':['dashboard','Open Dashboard. Compare billed, collected, and uncollected amounts. Open a project from Recent projects.'],
   'view-project':['projects','Open an existing project and check its timeline and physical progress.'],
-  'new-projects':['projects','Select New Project and enter a customer, scope, contract value, dates and physical progress.'],
+  'new-projects':['projects','Select New Project and choose the company you just registered, or an existing customer if you are practicing project setup. Enter the scope, contract value, dates and physical progress.'],
   'new-customer-orders':['customer-orders','Select New Customer PO. Choose a customer, enter the PO reference and amount, and save. For the complete lifecycle, leave Project blank so you can create it in the next step.'],
   'link-project':['customer-orders','Open the customer PO you just saved. Select Create linked project, complete the project details, and save.'],
   'new-purchase-requests':['purchase-requests','Select New Purchase Request. Choose your project and enter goods or services, quantities, unit costs and the required date.'],
@@ -36,6 +41,9 @@ const checklist=['view-dashboard','view-project','new-projects','new-customer-or
 const checklistLabels=['Explore the dashboard','Open an existing project','Create a project','Register a customer PO','Create a purchase request','Convert a request to a supplier PO','Assign a subcontractor','Allocate a personnel budget','Issue a subcontractor bill','Record a subcontractor payment','Issue a customer bill','Record a customer payment','Generate a management report']
 const learningHref=(route:string)=>route==='dashboard'?'/':'/'+route
 const sections=[
+  {title:'Add, edit or archive a customer company',routes:['clients','projects','customer-orders','billing','collections'],actions:['new-clients','edit-clients','new-projects'],result:'Search in Customers or filter by status and record visibility. Open a company and choose Archive record to remove it from new customer selections. Related records stay linked. Choose Archived records to find and restore it.'},
+  {title:'Change the operating company profile',routes:['settings','reports'],actions:['edit-company-profile'],result:'Branding and new document previews use the saved profile. Issued documents can retain the company and party names and addresses captured at issue.'},
+  {title:'Edit records and restore sample data',routes:['settings','projects','purchase-requests','purchase-orders','suppliers','subcontractors','assignments','personnel-allocations','billing','subcontractor-billing','users'],actions:['reset-demo-data'],result:'Open a record and select Edit record when available. For submitted or finalized transactions use the workflow actions on the record. Issued bills with payments retain their recorded values. Reset learning progress separately from demo data.'},
   {title:'Track projects and customer orders',routes:['projects','customer-orders'],actions:['new-projects','new-customer-orders','link-project'],result:'The customer PO appears under the project. Its amount and project contract value are shown separately.'},
   {title:'Request goods and services',routes:['purchase-requests','purchase-orders','suppliers'],actions:['new-purchase-requests','submit-request','approve-request','convert-request','order-ordered'],result:'The request keeps a link to the one resulting supplier order. Mark delivered as the supplier completes delivery.'},
   {title:'Assign subcontractors and allocate personnel budgets',routes:['subcontractors','assignments','personnel-allocations'],actions:['new-assignments','new-personnel-allocations'],result:'The assignment shows its budget, individual allocations and the remaining amount.'},
@@ -62,7 +70,7 @@ const faq=[
   ['Do I need a live account to explore?','The profile lets you switch demo roles. Use Administrator to complete the entire lifecycle.'],
 ]
 const rolePaths:Record<string,Path[]> = {
-  Management:['dashboard','conversion','reports'], 'Operations Staff':['project','customer','request','conversion','assignment'],
+  Management:['dashboard','conversion','reports'], 'Operations Staff':['companies','project','customer','request','conversion','assignment'],
   'Finance Staff':['contractor','billing','collection','reports'],
 }
 export function Help({route,close,reopen}:{route?:string;close?:()=>void;reopen?:()=>void}) {
@@ -91,7 +99,7 @@ export function LessonBanner({route,id}:{route:string;id?:string}) {
   if(!l)return null
   const action=paths[l.path][l.index]
   const [target,instruction]=steps[action]
-  const detail=['link-project','submit-request','approve-request','convert-request','order-ordered','new-personnel-allocations','pay-billing','pay-subcontractor-billing'].includes(action)?l.record:''
+  const detail=['edit-clients','link-project','submit-request','approve-request','convert-request','order-ordered','new-personnel-allocations','pay-billing','pay-subcontractor-billing'].includes(action)?l.record:''
   return <div className="tutorial-banner"><GraduationCap size={20}/><div><strong>{names[l.path]} · Step {l.index+1} of {paths[l.path].length}</strong>
     <p>{l.paused?'Tutorial paused. Resume when you are ready.':instruction}</p></div>
     {!l.paused&&(target!==route||detail&&detail!==id)&&<Button asChild variant="outline"><Link href={learningHref(target)+(detail?'/'+detail:'')}>Open step</Link></Button>}
@@ -108,6 +116,6 @@ export function DemoCenter({tour}:{tour:()=>void}) {
     <Button variant="outline" onClick={()=>{if(!practice||window.confirm('Exit practice and discard its changes?'))practiceMode()}}>{practice?'Exit practice mode':'Enter practice mode'}</Button></div></div>
     <div className="learning-grid"><Checklist/><section><div className="learning-head"><h2>Guided business tutorials</h2><select aria-label="Learning path" value={role} onChange={e=>setRole(e.target.value)}><option value="">All learning paths</option>{Object.keys(rolePaths).map(role=><option key={role}>{role}</option>)}</select></div><div className="help-grid">
       {available.map(p=><div key={p} className="panel tutorial-card"><GraduationCap size={19}/><h3>{names[p]}</h3><p>{paths[p].length} {paths[p].length===1?'step':'steps'}{learning.completed.includes(p)?' · Completed':''}</p>
-        <Button asChild variant="outline"><Link href={learningHref(steps[paths[p][0]][0])} onClick={()=>start(p)}><Play size={14}/> Start tutorial</Link></Button></div>)}
+        <Button asChild variant="outline"><Link href={learningHref(steps[paths[p][0]][0])} onClick={()=>{if(p==='restore'&&!practice)practiceMode();start(p)}}><Play size={14}/> Start tutorial</Link></Button></div>)}
     </div></section></div></>
 }

@@ -8,9 +8,10 @@ import { phaseNavigation, phaseLabels, phaseFutureUpgrades } from '@/lib/edition
 import { navigation } from '@/lib/navigation'
 import { roles, today } from '@/lib/domain'
 import { usePhase } from '@/lib/phase1/store'
-import { type Key, outstanding } from '@/lib/phase1/model'
+import { type Key, outstanding, companyFor } from '@/lib/phase1/model'
 import { Button } from '../ui/button'
 import { Modal } from '../shared'
+import { CompanyLogo, CompanyProfileSettings } from './company-profile'
 import { Registry } from './registry'
 import { PhaseOverview, Reports } from './overview'
 import { Checklist, DemoCenter, Help, LessonBanner } from './learning'
@@ -37,7 +38,7 @@ const tourSteps=[
 const special=new Set(['dashboard','reports','help','demo','settings'])
 
 export function PhaseWorkspace({route,id}:{route:string;id?:string}) {
-  const {data,role,dark,practice,learning,learn,prefs,event,reset}=usePhase()
+  const {data,company,role,dark,practice,learning,learn,prefs,event,reset}=usePhase()
   const [ready,setReady]=useState(false)
   const [collapsed,setCollapsed]=useState(false)
   const [mobile,setMobile]=useState(false)
@@ -66,7 +67,7 @@ export function PhaseWorkspace({route,id}:{route:string;id?:string}) {
   const close=()=>setPanel('')
   const results=phaseNavigation.flatMap(g=>g.links.flatMap(([route,label])=>{
     const key=route==='collections'?'billing':route as Key
-    const rows=query.trim()&&key in data?data[key].map(r=>({name:r.name,path:pageHref(route,r.id),subtitle:r.id,extra:'reference' in r?r.reference:''})):[]
+    const rows=query.trim()&&key in data?data[key].map(r=>({name:r.name,path:pageHref(route,r.id),subtitle:r.id,extra:['reference' in r?r.reference:'','client' in r?data.clients.find(c=>c.id===r.client)?.name:'','project' in r&&r.project?companyFor(data,r.project)?.name:'','payments' in r?r.payments.map(p=>p.reference).join(' '):''].filter(Boolean).join(' ')})):[]
     return [{name:label,path:pageHref(route),subtitle:'Page',extra:''},...rows]
   })).filter(r=>(r.name+' '+r.subtitle+' '+r.extra).toLowerCase().includes(query.toLowerCase().trim())).slice(0,15)
   const alerts=[
@@ -77,7 +78,7 @@ export function PhaseWorkspace({route,id}:{route:string;id?:string}) {
   const dismissWelcome=()=>{learn({welcomed:true});setWelcome(false)}
   return <div className={'app-shell'+(dark?' dark':'')+(collapsed?' collapsed':'')+(mobile?' mobile-open':'')}>
     {mobile&&<button className="mobile-backdrop" aria-label="Close navigation" onClick={()=>setMobile(false)}/>}
-    <aside className="sidebar" aria-label="Workspace sidebar"><Link className="brand" href="/" onClick={()=>setMobile(false)}><span className="brand-mark"><Hexagon size={25}/><i/></span><span><b>CRYMTON</b><small>Operations Management System</small></span></Link>
+    <aside className="sidebar" aria-label="Workspace sidebar"><Link className="brand" href="/" onClick={()=>setMobile(false)}><span className="brand-mark">{company.logo?<CompanyLogo company={company}/>:<><Hexagon size={25}/><i/></>}</span><span className="phase-brand-name"><b title={company.name}>{company.name}</b><small>Operations Management System</small></span></Link>
       <div className="workspace-select"><span className="workspace-avatar">C</span><span><b>Phase 1 Demo</b><small>Powered by FWDP</small></span></div>
       <nav className="sidebar-nav" aria-label="Main navigation">{phaseNavigation.map(group=><section key={group.name}><h2>{group.name}</h2>{group.links.map(([key,label])=>{
         const Icon=iconByRoute[key]??iconByRoute[alias[key]]??BookOpen
@@ -114,13 +115,13 @@ export function PhaseWorkspace({route,id}:{route:string;id?:string}) {
         {route==='reports'&&<Reports/>}
         {route==='help'&&<Help reopen={()=>setWelcome(true)}/>}
         {route==='demo'&&<DemoCenter tour={beginTour}/>}
-        {route==='settings'&&<><div className="page-intro"><div><h1>Settings</h1><p>Manage the current browser’s Phase 1 demo.</p></div></div><div className="panel settings">
+        {route==='settings'&&<><div className="page-intro"><div><h1>Settings</h1><p>Manage the current browser’s Phase 1 demo.</p></div></div><h2 className="section-title">Company profile</h2><CompanyProfileSettings/><h2 className="section-title">Demo data and learning</h2><div className="panel settings">
           <div><div><h2>Reset learning progress</h2><p>Restore the first-run welcome and clear tutorial progress.</p></div><Button variant="outline" onClick={()=>setPanel('reset-learning')}>Reset learning progress</Button></div>
-          <div><div><h2>Reset Phase 1 demo data</h2><p>Restore the original synthetic records and tutorial progress for the current mode.</p></div><Button variant="outline" onClick={()=>setPanel('reset-data')}>Reset demo data</Button></div>
+          <div><div><h2>Reset Phase 1 demo data</h2><p>Restore synthetic records and learning progress. In the main demo this also restores the default company profile.</p></div><Button variant="outline" onClick={()=>setPanel('reset-data')}>Reset demo data</Button></div>
         </div></>}
         {!special.has(route)&&<Registry key={route+'/'+(id??'')} module={route as Key|'collections'} id={id}/>}
       </main>
-      <footer className="workspace-footer"><span>CRYMTON Operations Management System · Phase 1 Demo</span><span>Powered by FWDP</span></footer>
+      <footer className="workspace-footer"><span>{company.name} Operations Management System · Phase 1 Demo</span><span>Powered by FWDP</span></footer>
     </div>
     {ready&&(!learning.welcomed||welcome)&&!panel&&<Modal title="Welcome to CRYMTON Phase 1" onClose={dismissWelcome}><div className="modal-body"><p>Explore project monitoring, purchasing, subcontractor budgets, billing, and reporting with synthetic records. Changes stay in this browser.</p></div>
       <div className="modal-footer"><Button variant="outline" onClick={dismissWelcome}>Explore on my own</Button><Button asChild variant="outline"><Link href="/demo" onClick={dismissWelcome}>Learn by doing</Link></Button><Button onClick={beginTour}>Start product tour</Button></div></Modal>}

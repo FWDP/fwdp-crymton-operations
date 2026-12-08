@@ -30,10 +30,11 @@ export function Modal({ title, children, onClose }: { title: string; children: R
     {children}
   </dialog>
 }
-export async function spreadsheet(name: string, rows: object[]) {
+export async function spreadsheet(name: string, rows: object[], metadata?:Record<string,string>) {
   const XLSX = await import('xlsx')
   const book = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'Records')
+  if(metadata)XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet([metadata]),'Company')
   XLSX.writeFile(book, name + '.xlsx')
 }
 export function csv(name:string, rows:object[]) {
@@ -53,7 +54,7 @@ export function csv(name:string, rows:object[]) {
 }
 export type Column<T> = { key: string; name: string; value: (row: T) => string | number; render?: (row: T) => React.ReactNode; numeric?: boolean }
 
-export function Table<T extends { id: string }>({ rows, columns, searchLabel = 'Search records', exportName, onExport, compact = false }: { rows:T[]; columns:Column<T>[]; searchLabel?:string; exportName?:string; onExport?:(rows:T[])=>void; compact?:boolean }) {
+export function Table<T extends { id: string }>({ rows, columns, searchLabel = 'Search records', exportName, exportMetadata, onExport, compact = false }: { rows:T[]; columns:Column<T>[]; searchLabel?:string; exportName?:string; exportMetadata?:Record<string,string>; onExport?:(rows:T[])=>void; compact?:boolean }) {
   const definitions = useMemo<ColumnDef<T>[]>(() => columns.map(col => ({
     id:col.key, accessorFn:col.value, header:col.name,
     cell: ctx => col.render ? col.render(ctx.row.original) : ctx.getValue() === '' ? '—' : ctx.getValue(),
@@ -67,7 +68,7 @@ export function Table<T extends { id: string }>({ rows, columns, searchLabel = '
   const exportRows = () => filtered.map(row=>Object.fromEntries(columns.map(c=>[c.name,c.value(row.original)])))
   return <div className={compact ? 'table-card compact' : 'table-card panel'}>
     {!compact && <div className="table-tools"><label className="search-box"><Search size={16}/><input aria-label={searchLabel} placeholder={searchLabel + '…'} value={table.getState().globalFilter ?? ''} onChange={e=>table.setGlobalFilter(e.target.value)}/></label>
-      {exportName && <div className="page-actions"><Button variant="outline" onClick={()=>void spreadsheet(exportName,exportRows()).then(()=>onExport?.(filtered.map(row=>row.original)))}><Download size={15}/> Export Excel</Button><Button variant="outline" onClick={()=>{csv(exportName,exportRows());onExport?.(filtered.map(row=>row.original))}}>Export CSV</Button></div>}</div>}
+      {exportName && <div className="page-actions"><Button variant="outline" onClick={()=>void spreadsheet(exportName,exportRows(),exportMetadata).then(()=>onExport?.(filtered.map(row=>row.original)))}><Download size={15}/> Export Excel</Button><Button variant="outline" onClick={()=>{csv(exportName,exportRows());onExport?.(filtered.map(row=>row.original))}}>Export CSV</Button></div>}</div>}
     <div className="table-scroll"><table><thead>{table.getHeaderGroups().map(group=><tr key={group.id}>{group.headers.map(header=><th key={header.id} className={columns.find(c=>c.key===header.id)?.numeric ? 'numeric' : ''}><button onClick={header.column.getToggleSortingHandler()}>{flexRender(header.column.columnDef.header,header.getContext())}{header.column.getIsSorted()==='asc'?' ↑':header.column.getIsSorted()==='desc'?' ↓':''}</button></th>)}</tr>)}</thead>
       <tbody>{visible.map(row=><tr key={row.id}>{row.getVisibleCells().map(cell=><td key={cell.id} className={columns.find(c=>c.key===cell.column.id)?.numeric ? 'numeric' : ''}>{flexRender(cell.column.columnDef.cell,cell.getContext())}</td>)}</tr>)}</tbody></table></div>
     {!visible.length && <div className="empty"><Inbox size={27}/><strong>No matching records</strong><span>Change your search or add a record to get started.</span></div>}

@@ -1,22 +1,36 @@
 import { demo } from '../seed'
 import { type Project, type Directory, round, today } from '../domain'
 
+export interface CompanyProfile { name:string; address:string; email:string; phone:string; logo:string }
+export const defaultCompanyProfile:CompanyProfile={name:'CRYMTON',address:'',email:'',phone:'',logo:''}
+export interface ContactSnapshot { name:string; address:string; email?:string; phone?:string; contact?:string }
+export interface DocumentSnapshot { company:CompanyProfile; counterparty?:ContactSnapshot }
+export const contactSnapshot = (d:Directory|undefined):ContactSnapshot|undefined =>
+  d ? {name:d.name,address:d.location,email:d.email,phone:d.phone,contact:d.contact} : undefined
+
 export interface Line { description:string; unit:string; quantity:number; price:number }
 export interface Order {
   id:string; name:string; project:string; date:string; due:string; status:string; notes:string
-  supplier:string; lines:Line[]; requester:string; request:string; order:string
+  supplier:string; lines:Line[]; requester:string; request:string; order:string; snapshot?:DocumentSnapshot
 }
-export interface CustomerOrder { id:string; name:string; reference:string; client:string; project:string; date:string; due:string; amount:number; status:string; notes:string }
+export interface CustomerOrder { id:string; name:string; reference:string; client:string; project:string; date:string; due:string; amount:number; status:string; notes:string; snapshot?:DocumentSnapshot }
 export interface Assignment { id:string; name:string; project:string; subcontractor:string; start:string; due:string; amount:number; status:string }
 export interface Allocation { id:string; name:string; assignment:string; role:string; start:string; due:string; amount:number; status:string }
 export interface Payment { date:string; reference:string; amount:number }
-export interface Bill { id:string; name:string; reference:string; project:string; customerOrder:string; assignment:string; date:string; due:string; type:string; amount:number; status:string; notes:string; payments:Payment[] }
+export interface Bill { id:string; name:string; reference:string; project:string; customerOrder:string; assignment:string; date:string; due:string; type:string; amount:number; status:string; notes:string; payments:Payment[]; snapshot?:DocumentSnapshot }
 export interface PhaseData {
   projects:Project[]; clients:Directory[]; suppliers:Directory[]; subcontractors:Directory[]; users:Directory[]
   'customer-orders':CustomerOrder[]; 'purchase-requests':Order[]; 'purchase-orders':Order[]
   assignments:Assignment[]; 'personnel-allocations':Allocation[]; 'subcontractor-billing':Bill[]; billing:Bill[]
 }
 export type Key = keyof PhaseData
+export const archiveKeys=['clients','projects','suppliers','subcontractors','assignments','personnel-allocations','users'] as const satisfies readonly Key[]
+export type ArchiveKey = typeof archiveKeys[number]
+export type Archives = Partial<Record<Key,string[]>>
+export const isArchiveKey=(key:Key):key is ArchiveKey=>archiveKeys.some(k=>k===key)
+export const isArchived=(archives:Archives,key:Key,id:string)=>archives[key]?.includes(id)??false
+export const companyFor=(data:PhaseData,project:string)=>data.clients.find(c=>c.id===data.projects.find(p=>p.id===project)?.client)
+
 export const total = <T>(rows:T[], value:(row:T)=>number) => round(rows.reduce((sum,row)=>sum+value(row),0))
 export const orderTotal = (r:Order) => total(r.lines,l=>l.quantity*l.price)
 export const paid = (b:Bill) => total(b.payments,p=>p.amount)

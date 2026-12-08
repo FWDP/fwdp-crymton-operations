@@ -252,3 +252,11 @@ dialog::backdrop{background:#0c172b85}
   .collapsed .phase-upgrade-list li span{display:none}
   .collapsed .phase-upgrade-lock{position:absolute;right:2px;bottom:4px;width:10px}
 }
+
+.phase-brand-name{min-width:0}
+.phase-brand-name b{overflow:hidden;text-overflow:ellipsis}
+.phase-company-logo{object-fit:contain;border-radius:4px}
+.phase-company-heading{display:flex;align-items:flex-start;gap:13px;padding:13px 16px;margin-bottom:14px;font-size:13px;overflow-wrap:anywhere}
+.phase-company-heading small{color:var(--muted)}
+.phase-snapshot{margin-left:auto}
+.phase-logo-editor{display:flex;gap:12px;align-items:center;flex-wrap:wrap}

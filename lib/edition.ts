@@ -3,7 +3,7 @@ import { navigation, knownRoutes } from './navigation'
 export const edition = process.env.NEXT_PUBLIC_APP_EDITION === 'full' ? 'full' : 'phase1'
 export const phaseNavigation = [
   { name:'Workspace', links:[['dashboard','Dashboard']] },
-  { name:'Project Management', links:[['projects','All Projects']] },
+  { name:'Project Management', links:[['projects','All Projects'],['clients','Customers']] },
   { name:'Purchasing', links:[['customer-orders','Customer Purchase Orders'],['purchase-requests','Purchase Requests'],['purchase-orders','Supplier Purchase Orders'],['suppliers','Suppliers']] },
   { name:'Subcontractor Management', links:[['subcontractors','Subcontractors'],['assignments','Project Assignments'],['personnel-allocations','Personnel Allocations'],['subcontractor-billing','Subcontractor Billing']] },
   { name:'Billing & Collections', links:[['billing','Customer Billing'],['collections','Payments & Collections']] },

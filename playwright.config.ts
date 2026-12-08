@@ -5,7 +5,7 @@ const baseURL = externalBaseURL || 'http://127.0.0.1:3000'
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: process.env.NEXT_PUBLIC_APP_EDITION === 'full' ? '**/phase1.spec.ts' : '**/operations.spec.ts',
+  testIgnore: process.env.NEXT_PUBLIC_APP_EDITION === 'full' ? '**/phase1*.spec.ts' : '**/operations.spec.ts',
   fullyParallel: true,
   workers: 2,
   use: {
