@@ -1,14 +1,16 @@
+> Historical demo infrastructure only. Follow [Phase 1 Vercel deployment](DEPLOYMENT.md) for current releases.
+
 # Cloudflare Tunnel setup
 
 This is the planned configuration for Chen to apply after FWDP approves the release and port. No DNS or Tunnel changes are part of application preparation.
 
 1. Run `cloudflared` on the same host as the application. Confirm `curl -fsS http://127.0.0.1:8086/api/health` returns `{"status":"ok"}`.
-2. In the existing Tunnel's published application routes, map hostname `crymton.fwdp.org` to service `http://localhost:8086`. If the connector resolves localhost to IPv6 first, use `http://127.0.0.1:8086` to match the loopback listener. The port must match the approved host port.
+2. In the existing Tunnel's published application routes, map hostname `DEMO_HOST` to service `http://localhost:8086`. If the connector resolves localhost to IPv6 first, use `http://127.0.0.1:8086` to match the loopback listener. The port must match the approved host port.
 3. For a locally managed Tunnel, insert the equivalent ingress entry before the existing catch-all. Preserve unrelated ingress rules.
 
 ```yaml
 ingress:
-  - hostname: crymton.fwdp.org
+  - hostname: DEMO_HOST
     service: http://127.0.0.1:8086
   # Preserve any other routes above the final fallback.
   - service: http_status:404

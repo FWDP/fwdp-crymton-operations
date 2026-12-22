@@ -42,6 +42,7 @@ export default async function Page({
         <form action={auth}>
           <Image
             src="/crymton.png"
+            loading="eager"
             alt="CRYMTON Comtech Sales and Services"
             width={236}
             height={69}
@@ -51,8 +52,10 @@ export default async function Page({
           {notice && (
             <p role="status">
               {notice === 'sent'
-                ? 'Check your email for a recovery code.'
-                : 'Unable to authenticate. Check your details or request a new code.'}
+                ? 'If this account is eligible, check your email for a recovery code.'
+                : notice === 'recovery'
+                  ? 'Recovery is unavailable. Please try again later.'
+                  : 'Unable to authenticate. Check your details or request a new code.'}
             </p>
           )}
           {!configured ? (
@@ -60,7 +63,7 @@ export default async function Page({
               Workspace unavailable. Contact your administrator to configure
               Supabase and the application URL.
             </p>
-          ) : user && page !== 'password' ? (
+          ) : user && !profile ? (
             <>
               <p>No active workspace access.</p>
               <button name="op" value="logout">
@@ -73,6 +76,7 @@ export default async function Page({
                 New password
                 <input
                   type="password"
+                  autoComplete="new-password"
                   minLength={12}
                   required
                   name="password"
@@ -84,6 +88,7 @@ export default async function Page({
             </>
           ) : (
             <>
+              <p>Use your invited personal or corporate email.</p>
               <label>
                 Email
                 <input
@@ -127,6 +132,7 @@ export default async function Page({
     'organization',
     'profiles',
     'project_access',
+    'project_updates',
     'audit',
   ]
   const results = await Promise.all(
@@ -167,6 +173,7 @@ export default async function Page({
     org,
     profiles,
     access,
+    updates,
     audit,
   ] = results as unknown as [
     Workspace['roles'],
@@ -179,6 +186,7 @@ export default async function Page({
     Workspace['org'][],
     Workspace['profiles'],
     Workspace['access'],
+    Workspace['updates'],
     Workspace['audit'],
   ]
   const permissions = roles.find((r) => r.name === profile.role)?.rights || []
@@ -211,6 +219,7 @@ export default async function Page({
       page={page}
       id={id}
       data={{
+        updates: updates.sort((a, b) => b.revision - a.revision),
         files,
         me: profile,
         permissions,

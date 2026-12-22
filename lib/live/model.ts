@@ -95,6 +95,7 @@ export type Profile = {
   email_enabled: boolean
 }
 export type Workspace = {
+  updates: { project: string; stage: string; revision: number }[]
   files: string[]
   me: Profile
   permissions: string[]

@@ -238,5 +238,86 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
       assert.ok(seen.size > 0 && seen.size < 50)
     },
   )
+  await t.test(
+    'project progress enforces membership, roles, revision checks and audit attribution',
+    async () => {
+      const post = (revision, progress = 60, stage = 'On hold') =>
+        query(
+          "select record_progress($1,$2,$3,$4,'Waiting for material',null)",
+          [project, revision, progress, stage],
+        )
+      await login(0)
+      const rev = (await read(project)).revision
+      await assert.rejects(
+        query('update profiles set active=false where id=$1', [ids[0]]),
+        /second administrator/,
+      )
+      await query("update profiles set role='Project Staff' where id=$1", [
+        ids[4],
+      ])
+      await query('delete from project_access where person=$1', [ids[4]])
+      await login(4)
+      assert.equal(await read(project), undefined)
+      await assert.rejects(post(rev), /Action unavailable/)
+      assert.equal(
+        (
+          await query(
+            "update profiles set role='Administrator' where id=$1 returning id",
+            [ids[4]],
+          )
+        ).length,
+        0,
+      )
+      await login(0)
+      await query('insert into project_access values($1,$2)', [project, ids[4]])
+      await login(4)
+      await assert.rejects(post(rev, 80, 'Completed'), /Action unavailable/)
+      await post(rev)
+      await assert.rejects(post(rev), /Action unavailable/)
+      assert.equal((await read(project)).progress, 60)
+      assert.equal(
+        (await query('select author from project_updates'))[0].author,
+        ids[4],
+      )
+      await login(1)
+      await assert.rejects(post(rev + 1), /Action unavailable/)
+      await assert.rejects(
+        query('update project_updates set progress=1'),
+        /permission denied/,
+      )
+      await login(0)
+      assert.equal(
+        (
+          await query("select actor from audit where entity='project_updates'")
+        )[0].actor,
+        ids[4],
+      )
+    },
+  )
+  await t.test(
+    'direct project editor also validates completion and keeps progress history',
+    async () => {
+      await login(0)
+      const original = await read(project)
+      await assert.rejects(
+        act(project, 'edit', {
+          ...original,
+          progress: 100,
+          completed: '2099-01-01',
+        }),
+        /Action unavailable/,
+      )
+      await act(project, 'edit', { ...original, progress: 75 })
+      assert.equal(
+        (
+          await query(
+            'select stage from project_updates where project=$1 order by revision desc',
+            [project],
+          )
+        )[0].stage,
+        'In progress',
+      )
+    },
+  )
   await db.close()
 })

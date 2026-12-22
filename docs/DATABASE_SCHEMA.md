@@ -7,3 +7,7 @@ Records share UUID, module enum, case-insensitive module reference, owner, dates
 Updates require the current revision. Financial actions lock the project and parent and check accumulated balances. Duplicate references and second conversions fail. Bills freeze the issuer and counterparty on issue. Admins may void a payment with a reason and void an issued invoice only after payments have been voided. Use a new reference to replace a voided document. Never manually delete financial rows.
 
 Notifications and delivery_attempts track inbox and worker state. Private evidence object paths start with a budget or expense UUID. The API checks file signatures, MIME type and size. Storage RLS checks ownership for writes and record visibility for reads. Confirm hosted storage behavior and add malware scanning before accepting untrusted documents. Direct Storage clients do not pass through the application's signature check.
+
+## Migration 006
+
+The append-only project_updates register records author, Manila-relevant timestamp, project revision, work stage, physical percentage and note. record_progress locks the project, verifies membership and edit rights, checks the supplied revision and records progress and history together. Completion requires 100% and a date between project start and today. Assigned readers can review history. Authenticated clients have no direct write grant. Profile changes cannot disable or demote the acting administrator. A second administrator must make these changes.

@@ -131,9 +131,21 @@ export function Admin({ d, page }: { d: Workspace; page: string }) {
           </summary>
           <Form op="profile" id={p.id} label="Update profile">
             <input name="name" required defaultValue={p.name} />
-            {roles(p.role)}
+            {p.id === d.me.id ? (
+              <input type="hidden" name="role" value={p.role} />
+            ) : (
+              roles(p.role)
+            )}
             <label>
-              <input name="active" type="checkbox" defaultChecked={p.active} />{' '}
+              {p.id === d.me.id ? (
+                <input name="active" type="hidden" value="1" />
+              ) : (
+                <input
+                  name="active"
+                  type="checkbox"
+                  defaultChecked={p.active}
+                />
+              )}{' '}
               Active
             </label>
           </Form>
@@ -473,5 +485,77 @@ export function Evidence({ d, row }: { d: Workspace; row: Row }) {
           </form>
         )}
     </section>
+  )
+}
+
+export function Progress({ row }: { row: Row }) {
+  const [stage, setStage] = useState('In progress')
+  return (
+    <details>
+      <summary>Record site progress</summary>
+      <p>
+        Update physical completion independently of billing. Each entry is
+        retained in the project history.
+      </p>
+      <Form
+        op="progress"
+        id={row.id}
+        revision={row.revision}
+        label="Post update"
+      >
+        <label>
+          Work stage
+          <select
+            name="stage"
+            value={stage}
+            onChange={(e) => setStage(e.target.value)}
+          >
+            {['Planned', 'In progress', 'On hold', 'Completed'].map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Physical completion (%)
+          <input
+            key={stage}
+            name="progress"
+            type="number"
+            required
+            min={0}
+            max={100}
+            readOnly={stage === 'Completed' || stage === 'Planned'}
+            defaultValue={
+              stage === 'Completed'
+                ? 100
+                : stage === 'Planned'
+                  ? 0
+                  : row.progress
+            }
+          />
+        </label>
+        {stage === 'Completed' && (
+          <label>
+            Completion date
+            <input
+              name="completion"
+              type="date"
+              min={row.day}
+              max={today()}
+              required
+            />
+          </label>
+        )}
+        <label>
+          Site update
+          <input
+            name="note"
+            required
+            maxLength={2000}
+            placeholder="Work done or reason for delay"
+          />
+        </label>
+      </Form>
+    </details>
   )
 }

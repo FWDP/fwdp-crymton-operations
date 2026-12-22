@@ -1,4 +1,5 @@
 'use client'
+import { Tasks } from './tasks'
 import { Guide } from './guide'
 import { ImportProjects } from './import'
 import Link from 'next/link'
@@ -17,7 +18,7 @@ import {
   type Workspace,
   type Row,
 } from '@/lib/live/model'
-import { Form, Editor, Admin, Evidence } from './forms'
+import { Form, Editor, Admin, Evidence, Progress } from './forms'
 
 export function Live({
   data: d,
@@ -178,6 +179,12 @@ export function Live({
       Date: r.day,
       Due: r.due || '',
       Status: status(r),
+      Stage:
+        r.kind === 'projects'
+          ? r.completed
+            ? 'Completed'
+            : d.updates.find((u) => u.project === r.id)?.stage || 'Active'
+          : '',
       PHP: r.amount ?? '',
       Details: summary(r),
       Personnel:
@@ -190,6 +197,59 @@ export function Live({
       Completed: r.completed || '',
       Description: r.detail || '',
       Contact: r.phone || r.email || '',
+    }
+  }
+  function columns(r: Row) {
+    const info = report(r)
+    const {
+      Reference,
+      Module,
+      Status,
+      Date,
+      Due,
+      Project,
+      Company,
+      PHP,
+      Details,
+    } = info
+    if (page === 'reports')
+      return {
+        Reference,
+        ...Object.fromEntries(
+          Object.entries(info).filter(
+            ([k]) => k !== 'Reference' && k !== 'Name',
+          ),
+        ),
+      }
+    if (['clients', 'suppliers', 'subcontractors'].includes(page) && !id)
+      return {
+        Reference,
+        Status,
+        Contact: r.contact,
+        Phone: r.phone,
+        Email: r.email,
+        Address: r.detail,
+      }
+    if (page === 'projects' && !id)
+      return {
+        Reference,
+        Company,
+        Status,
+        Stage: info.Stage,
+        Due,
+        Details,
+        Personnel: r.contact,
+      }
+    return {
+      Reference,
+      Module,
+      Status,
+      Project,
+      Company,
+      Date,
+      Due,
+      PHP,
+      Details,
     }
   }
   const matches = (r: Row) =>
@@ -400,7 +460,7 @@ export function Live({
               after accepting an invitation. Opening a record is read-only until
               you choose an action.
             </p>
-            <Guide pages={nav} canExport={can('export')} />
+            <Guide pages={nav} can={can} />
             {available.map((k) => (
               <details key={k}>
                 <summary>{labels[k]}</summary>
@@ -497,6 +557,12 @@ export function Live({
                     </p>
                   ))}
                 {!row.archived && actions(row)}
+                {page === 'projects' &&
+                  !row.archived &&
+                  !row.completed &&
+                  can('edit_project') && (
+                    <Progress key={row.revision} row={row} />
+                  )}
                 {['budgets', 'expenses'].includes(row.kind) && (
                   <Evidence d={d} row={row} />
                 )}
@@ -509,8 +575,10 @@ export function Live({
                         {new Date(h.occurred).toLocaleString('en-PH', {
                           timeZone: 'Asia/Manila',
                         })}{' '}
-                        · {h.status} · {h.actor} {h.amount && peso(h.amount)}{' '}
-                        {h.notes}
+                        · {h.status} ·{' '}
+                        {d.profiles.find((p) => p.id === h.actor)?.name ||
+                          h.actor}{' '}
+                        {h.amount && peso(h.amount)} {h.notes}
                       </p>
                     ))}
                 </details>
@@ -564,6 +632,9 @@ export function Live({
                 </>
               )}
             </div>
+            {['dashboard', 'accounting'].includes(page) && (
+              <Tasks rows={rows} me={d.me} can={can} status={status} />
+            )}
             {dashboard && (
               <div className="metrics">
                 {available.map((k) => {
@@ -620,7 +691,7 @@ export function Live({
                 <table>
                   <thead>
                     <tr>
-                      {Object.keys(report(rows[0])).map((k) => (
+                      {Object.keys(columns(rows[0])).map((k) => (
                         <th
                           key={k}
                           className={k === 'PHP' ? 'money' : undefined}
@@ -633,7 +704,7 @@ export function Live({
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.id}>
-                        {Object.entries(report(r)).map(([k, v]) => (
+                        {Object.entries(columns(r)).map(([k, v]) => (
                           <td
                             key={k}
                             className={k === 'PHP' ? 'money' : undefined}

@@ -35,7 +35,7 @@ If Chromium is already installed, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its ex
 
 ## Deploy
 
-Use Node.js 22 on FWDP infrastructure. [Deployment](docs/DEPLOYMENT.md) covers Docker Compose, PM2, and the planned Cloudflare Tunnel origin.
+Keep the live demo unchanged. See [Deployment](docs/DEPLOYMENT.md) for staging and eventual release to the existing Vercel project.
 
 ## Application routes
 

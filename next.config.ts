@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 
-const previewHost = process.env.CRYMTON_PREVIEW_HOST
+const previewHost = process.env.CODEX_PREVIEW_HOST || process.env.CRYMTON_PREVIEW_HOST
 const config: NextConfig = {
   turbopack: {
     resolveAlias:

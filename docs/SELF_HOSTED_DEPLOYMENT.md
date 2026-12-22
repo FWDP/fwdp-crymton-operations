@@ -1,6 +1,8 @@
+> Historical demo infrastructure only. Follow [Phase 1 Vercel deployment](DEPLOYMENT.md) for current releases.
+
 # FWDP self-hosted deployment
 
-The planned public address is `https://crymton.fwdp.org`. Cloudflare Tunnel will forward to the FWDP host's loopback listener on provisional port `8086`. Choose **one** runtime below. The demo uses browser-local storage and needs no database or application secrets.
+The planned public address is `https://DEMO_HOST`. Cloudflare Tunnel will forward to the FWDP host's loopback listener on provisional port `8086`. Choose **one** runtime below. The demo uses browser-local storage and needs no database or application secrets.
 
 ## Prepare a release
 

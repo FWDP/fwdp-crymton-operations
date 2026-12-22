@@ -27,7 +27,7 @@ await db.exec(
   `insert into auth.users values('${id}','admin@example.invalid');insert into profiles(id,name,role) values('${id}','Test Admin','Administrator');set role authenticated`,
 )
 const tables =
-  'profiles roles organization records items categories contracts project_access audit notifications history'.split(
+  'profiles roles organization records items categories contracts project_access project_updates audit notifications history'.split(
     ' ',
   )
 createServer(async (req, res) => {
@@ -46,7 +46,15 @@ createServer(async (req, res) => {
   try {
     let body = ''
     for await (const chunk of req) body += chunk
-    if (path === '/auth/v1/token' && JSON.parse(body).email === user.email)
+    if (path === '/auth/v1/recover') return send({}, 503)
+    const payload = body ? JSON.parse(body) : {}
+    if (
+      payload.email === user.email &&
+      ((path === '/auth/v1/token' && payload.password === 'fixture') ||
+        (path === '/auth/v1/verify' &&
+          ['invite', 'recovery'].includes(payload.type) &&
+          payload.token === '123456'))
+    )
       return send({
         access_token: token,
         refresh_token: 'fixture',
@@ -57,6 +65,18 @@ createServer(async (req, res) => {
     if (req.headers.authorization !== 'Bearer ' + token) return send({}, 401)
     if (path === '/auth/v1/user') return send(user)
     if (path === '/auth/v1/logout') return send({}, 204)
+    if (path === '/rest/v1/rpc/record_progress') {
+      const v = JSON.parse(body)
+      await db.query('select record_progress($1,$2,$3,$4,$5,$6)', [
+        v.project_id,
+        v.expected_revision,
+        v.percent_done,
+        v.next_stage,
+        v.update_note,
+        v.completion,
+      ])
+      return send(null, 204)
+    }
     if (path === '/rest/v1/rpc/transact') {
       const { action, data } = JSON.parse(body)
       return send(

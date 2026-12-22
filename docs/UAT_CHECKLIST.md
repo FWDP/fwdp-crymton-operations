@@ -12,3 +12,6 @@ Record build, migration version, environment, tester, role, device, expected res
 - [ ] Test reminder deduplication, inbox read state, disabled email and provider outage in mock mode. Confirm future modules stay locked and private files return 404.
 - [ ] On phone, tablet and desktop check keyboard focus, navigation, forms, walkthrough, empty and error states. Preview an approved small workbook, verify duplicate errors and cancel before writing.
 - [ ] Restore backups into a separate environment and verify data, Auth links, storage permissions and balances. Obtain named business, security and recovery sign-off.
+- [ ] Run the read-only Supabase preflight and verify that public signups are disabled. Verify that the acting administrator cannot demote or deactivate their own account.
+- [ ] On the same project, open two sessions and post a site update. Confirm a stale revision fails. Verify the timeline, author, hold status and 100% completion rule. Check that assigned read-only personnel cannot post changes.
+- [ ] Compare the dashboard tasks for each role against assigned records and check Help for role-specific steps. Check a provider failure leaves the inbox usable and does not report successful email.

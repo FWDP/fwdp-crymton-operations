@@ -95,6 +95,15 @@ test('isolated project, budget submission and accounting navigation', async ({
   await page.getByLabel('Physical progress').fill('25')
   await page.getByLabel('Contract value').fill('25000.00')
   await save('Installation team')
+  await page
+    .getByRole('link', { name: /Installation team/ })
+    .first()
+    .click()
+  await page.getByText('Record site progress').click()
+  await page.getByLabel('Work stage').selectOption('On hold')
+  await page.getByLabel('Site update').fill('Waiting for access')
+  await page.getByRole('button', { name: 'Post update' }).click()
+  await expect(page.getByText('On hold', { exact: true }).first()).toBeVisible()
   await start('budgets')
   await page.getByLabel('Name or purpose').fill('Transport claim')
   await page.getByLabel('All Projects').selectOption({ index: 1 })
@@ -116,3 +125,66 @@ test('isolated project, budget submission and accounting navigation', async ({
   await page.goto('/accounting')
   await expect(page.getByText(/Requested.*800.33/).first()).toBeVisible()
 })
+test('no signup, invalid password and unavailable recovery never claim success', async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    process.env.LOCAL_PROTOCOL_FIXTURE !== '1',
+    'Requires local fixture',
+  )
+  expect((await request.get('/api/notifications')).status()).toBe(401)
+  await page.goto('/')
+  await expect(
+    page.getByRole('button', { name: /register|sign up/i }),
+  ).toHaveCount(0)
+  await page.getByLabel('Email', { exact: true }).fill('admin@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('wrong')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByText(/Unable to authenticate/)).toBeVisible()
+  await page.getByLabel('Email', { exact: true }).fill('admin@example.invalid')
+  await page.getByText('Send reset code').click()
+  await expect(page.getByText(/Recovery is unavailable/)).toBeVisible()
+})
+for (const kind of ['invite', 'recovery']) {
+  test(
+    kind + ' code leads to password setup with an HTTP-only session',
+    async ({ page, context }) => {
+      test.skip(
+        process.env.LOCAL_PROTOCOL_FIXTURE !== '1',
+        'Requires local fixture',
+      )
+      await page.goto('/confirm')
+      await page
+        .getByLabel('Email', { exact: true })
+        .fill('admin@example.invalid')
+      await page.getByLabel('Code type').selectOption(kind)
+      await page.getByLabel('Confirmation code').fill('123456')
+      await page.getByRole('button', { name: 'Continue' }).click()
+      await page.getByLabel('New password').fill('fixture-only-change')
+      await page.getByRole('button', { name: 'Save password' }).click()
+      await expect(
+        page.getByRole('heading', { name: 'Dashboard' }),
+      ).toBeVisible()
+      const cookies = (await context.cookies()).filter((c) =>
+        c.name.includes('auth-token'),
+      )
+      expect(cookies.length).toBeGreaterThan(0)
+      expect(cookies.every((c) => c.httpOnly && c.sameSite === 'Lax')).toBe(
+        true,
+      )
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: 850 })
+        await expect(
+          page.getByRole('heading', { name: /Administrator · Tasks/ }),
+        ).toBeVisible()
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width)
+      }
+      await page.goto('/help')
+      await page.getByRole('button', { name: 'Next', exact: true }).click()
+      await expect(page.getByText(/Read-only walkthrough · 2/)).toBeVisible()
+    },
+  )
+}

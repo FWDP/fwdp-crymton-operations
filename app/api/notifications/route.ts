@@ -8,7 +8,6 @@ type Message = {
   document_id: string
 }
 async function deliver(m: Message) {
-  if (process.env.EMAIL_MODE !== 'live') return 'mock'
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return 'failed'
   const link = origin + '/' + m.kind + '/' + m.document_id
   const response = await fetch('https://api.resend.com/emails', {
@@ -46,11 +45,22 @@ export async function GET(req: Request) {
   })
   if ((await worker.rpc('reminders')).error)
     return new Response(null, { status: 503 })
+  if (
+    process.env.EMAIL_MODE !== 'live' ||
+    !process.env.RESEND_API_KEY ||
+    !process.env.EMAIL_FROM
+  )
+    return Response.json(
+      { email: 'disabled', reminders: 'processed' },
+      { status: 503 },
+    )
+  let failed = 0
   for (let i = 0; i < 10; i++) {
     const { data, error } = await worker.rpc('next_delivery')
     if (error) return new Response(null, { status: 503 })
     if (!data.length) break
     const result = await deliver(data[0]).catch(() => 'failed')
+    if (result === 'failed') failed++
     if (
       (
         await worker
@@ -61,5 +71,6 @@ export async function GET(req: Request) {
     )
       return new Response(null, { status: 503 })
   }
+  if (failed) return Response.json({ failed }, { status: 502 })
   return new Response(null, { status: 204 })
 }

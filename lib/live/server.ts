@@ -1,17 +1,12 @@
 import 'server-only'
+import { applicationOrigin } from './origin'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 
 export const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 export const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-export const origin = process.env.APP_URL
-export const configured = !!(
-  url &&
-  key &&
-  origin &&
-  (/^https:\/\//.test(origin) ||
-    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
-)
+export const origin = applicationOrigin(process.env.APP_URL)
+export const configured = !!(url && key && origin)
 export async function client(writable = false) {
   if (!configured) throw Error('Missing workspace configuration')
   const jar = await cookies()

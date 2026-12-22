@@ -2,6 +2,14 @@
 import { useState } from 'react'
 import { labels } from '@/lib/live/model'
 const instructions: Record<string, string> = {
+  users:
+    'Invite an employee with their approved email. Open their profile, choose the role and assign projects. Have a second administrator check access.',
+  settings:
+    'Review the company name and contact details. Add project categories and service types here. Deactivate retired classifications to preserve old records.',
+  suppliers:
+    'Enter the supplier reference and current contacts. Open its reference to check associated purchase orders.',
+  subcontractors:
+    'Open a subcontractor to review related project assignments. Personnel allocations break down the contract amount.',
   dashboard:
     'Choose a module from the navigation. On small screens swipe the navigation horizontally. Summary counts follow your filters.',
   clients:
@@ -43,14 +51,31 @@ const instructions: Record<string, string> = {
 }
 export function Guide({
   pages,
-  canExport,
+  can,
 }: {
   pages: string[]
-  canExport: boolean
+  can: (right: string) => boolean
 }) {
   const steps = pages.filter((p) => instructions[p])
   const [index, move] = useState(0)
   const page = steps[index]
+  const tips = [
+    page === 'projects' &&
+      can('edit_project') &&
+      'Open a project, choose Record site progress, set the stage and physical percentage, add a note and choose Post update.',
+    ['budgets', 'purchase-requests'].includes(page) &&
+      can('review') &&
+      'Open a submitted request from another employee, inspect its history and supporting records, then select Review.',
+    page === 'budgets' &&
+      can('approve') &&
+      'Enter the approved PHP amount and a review note before selecting Approve. A separate release is still required.',
+    page === 'budgets' &&
+      can('release') &&
+      'Compare released funds with receipts and returns. Close only when the difference is zero.',
+    page === 'projects' &&
+      !can('edit_project') &&
+      'Check work stage and due date. Open a reference and expand Activity history for site updates.',
+  ].filter(Boolean)
   return (
     <section>
       <small>
@@ -58,9 +83,20 @@ export function Guide({
       </small>
       <h2>{labels[page]}</h2>
       <p>
-        {instructions[page]}{' '}
-        {page === 'reports' && canExport ? 'Choose Excel, CSV or Print.' : ''}
+        {page === 'projects' && !can('edit_project')
+          ? 'Review the projects available to you.'
+          : instructions[page]}{' '}
+        {page === 'reports' && can('export')
+          ? 'Choose Excel, CSV or Print.'
+          : ''}
       </p>
+      {tips.length > 0 && (
+        <ol className="list-decimal pl-5">
+          {tips.map((tip, i) => (
+            <li key={i}>{tip}</li>
+          ))}
+        </ol>
+      )}
       <div className="tools">
         <button disabled={!index} onClick={() => move(index - 1)}>
           Previous

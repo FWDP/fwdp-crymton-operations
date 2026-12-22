@@ -30,3 +30,7 @@ The production dependency audit flags the npm `xlsx` package for spreadsheet par
 ## Phase 1 edition
 
 Phase 1 is the default presentation build on branch `feature/crymton-phase-1-demo`. Full-system commit `9ec0734` remains the reference baseline. Phase 1 adds customer POs, purchase requests and one-time conversion, individual personnel budgets and subcontractor billing. It simplifies customer billing and removes out-of-scope modules from accessible routes and Phase 1 content. See the [Phase 1 scope matrix](PHASE_1_SCOPE_MATRIX.md).
+
+## Development integration update
+
+The branch now includes a sixth migration for progress history, narrower administration grants and protection against self-demotion. The existing Vercel project and its production .vercel.app address remain the release target. The deployment owner must review the migrations and disable public signups before granting access. Use the read-only preflight in [environment setup](ENVIRONMENT_SETUP.md). Operational email is disabled until explicitly configured.
