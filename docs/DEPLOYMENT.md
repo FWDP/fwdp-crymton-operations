@@ -1,3 +1,13 @@
+# Phase 1 Vercel deployment
+
+1. Preserve the live deployment and note its current Vercel deployment ID. Use the feature branch in an isolated Preview with a stable HTTPS origin and a separate development Supabase project. Follow [setup](ENVIRONMENT_SETUP.md). Run lint, type checks, database tests, isolated browser tests and a fresh build with Preview variables.
+2. Check /api/health for process availability and separately sign in, verify role-based database reads and run [UAT](UAT_CHECKLIST.md). Keep email mocked and use only approved test inboxes. No production alias, DNS change or live data import at this stage.
+3. Before production, establish encrypted backups for PostgreSQL and private Storage objects separately. Confirm retention, recovery point and recovery time with the owner. Verify Auth identities, policies, functions and object mappings in an isolated restoration. Disable outbound email while restoring. Save tested restore instructions and reconciliation evidence.
+4. With explicit release approval, provision a separate Production database, apply reviewed migrations in order without staging seeds, provision approved administrators and configure Production variables independently. Set APP_URL and Auth URLs to the approved HTTPS origin. Rebuild and smoke-test before promoting. Only after domain approval attach crymton.fwdp.org in Vercel and verify TLS and redirects.
+5. On failure freeze writes and scheduled jobs. Roll back to a compatible verified deployment or maintenance page. Avoid pointing a demo build at live workflows. Preserve incident evidence and recent transactions. Restore into a separate project if needed, reconcile post-backup transactions and switch bindings only after approval. Prefer forward corrective migrations.
+
+## Historical demo infrastructure
+
 # Deployment
 
 The planned deployment is on FWDP infrastructure using Node.js 22 and the existing Cloudflare Tunnel. The approved release will run at `https://crymton.fwdp.org`, with provisional host origin `http://localhost:8086`.

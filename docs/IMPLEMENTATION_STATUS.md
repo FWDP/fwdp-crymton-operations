@@ -1,3 +1,11 @@
+# Production implementation status
+
+A staging candidate is available on feature/crymton-production-v1. The default app uses the Supabase-backed registers. Both previous editions remain available for local comparison at baseline 112227a. No deployment or client data migration is part of this change.
+
+See the [milestone matrix](PRODUCTION_IMPLEMENTATION_PLAN.md), [QA report](QA_REPORT.md), [roles](ROLES_AND_PERMISSIONS.md), [database](DATABASE_SCHEMA.md), [budget workflow](BUDGET_REQUEST_WORKFLOW.md), [accounting](ACCOUNTING_WORKSPACE.md), [notifications](NOTIFICATIONS.md) and [acceptance checks](UAT_CHECKLIST.md).
+
+## Historical demo status
+
 # Implementation status
 
 The browser demo covers linked projects, purchase orders, receiving, inventory and material returns, progress billing, payment references, retention releases, expenses, client and supplier directories, subcontractor balances, assets, vehicles, maintenance, and operational reports. Users can import a previewed project worksheet, export filtered results, and print purchase orders and reports. The learning experience includes welcome, a guided tour, context help, searchable articles, glossary, feedback export, role filters, and action-driven tutorials.

@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:db": "node --test tests/database.mjs",
+    "test:isolated": "sh tests/isolated.sh"
   },
   "repository": {
     "type": "git",
@@ -23,7 +25,11 @@
   "homepage": "https://github.com/FWDP/fwdp-crymton-operations#readme",
   "private": true,
   "dependencies": {
+    "@fontsource/open-sans": "^5.3.1",
+    "@fontsource/red-hat-display": "^5.3.1",
     "@radix-ui/react-slot": "^1.5.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-table": "^8.21.3",
     "clsx": "^2.1.1",
     "lucide-react": "^1.79.0",
@@ -39,6 +45,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.7",
@@ -46,6 +53,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   }

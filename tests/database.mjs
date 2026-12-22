@@ -1,0 +1,242 @@
+import { PGlite } from '@electric-sql/pglite'
+import { readFileSync, readdirSync } from 'node:fs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+const db = new PGlite()
+const ids = Array.from({ length: 5 }, () => crypto.randomUUID())
+const query = async (sql, args = []) => (await db.query(sql, args)).rows
+const login = (i) =>
+  db.exec("set role authenticated; set request.jwt.claim.sub='" + ids[i] + "'")
+const run = async (action, data) =>
+  (await query('select transact($1,$2) id', [action, JSON.stringify(data)]))[0]
+    .id
+const create = (kind, fields = {}) =>
+  run('create', {
+    kind,
+    name: 'Test',
+    day: '2026-06-01',
+    reference: crypto.randomUUID(),
+    ...fields,
+  })
+const read = async (id) =>
+  (await query('select * from records where id=$1', [id]))[0]
+const act = async (id, action, fields = {}) =>
+  run(action, { id, revision: (await read(id)).revision, ...fields })
+test('migrations, RLS and transaction lifecycle', async (t) => {
+  await db.exec(
+    `create role authenticated;create schema storage;create table storage.buckets(id text,name text,public boolean,file_size_limit int,allowed_mime_types text[]);create table storage.objects(name text,bucket_id text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;create role service_role;create role anon; create schema auth;create table auth.users(id uuid primary key,email text default 'test@example.invalid');create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated;`,
+  )
+  for (const f of readdirSync('supabase/migrations').sort())
+    await db.exec(readFileSync('supabase/migrations/' + f, 'utf8'))
+  for (const [i, role] of [
+    'Administrator',
+    'Requesting Personnel',
+    'Accounting Staff',
+    'Purchasing Staff',
+    'Requesting Personnel',
+  ].entries()) {
+    await query('insert into auth.users(id) values($1)', [ids[i]])
+    await query("insert into profiles(id,name,role) values($1,'Test',$2)", [
+      ids[i],
+      role,
+    ])
+  }
+  await db.exec('set role anon')
+  await assert.rejects(query('select * from records'), /permission denied/)
+  await login(0)
+  const party = await create('clients')
+  const category = (
+    await query('select id from categories where not service')
+  )[0].id
+  const service = (await query('select id from categories where service'))[0].id
+  const project = await create('projects', {
+    party,
+    category,
+    service,
+    amount: 5000,
+    progress: 0,
+    due: '2026-07-01',
+  })
+  for (const id of ids.slice(1))
+    await query('insert into project_access values($1,$2)', [project, id])
+  await t.test(
+    'budget review, release, reconciliation and visibility',
+    async () => {
+      await login(1)
+      const parent = await create('budgets', {
+        project,
+        amount: 100,
+        due: '2026-06-02',
+        detail: 'Travel',
+      })
+      await act(parent, 'submit')
+      await assert.rejects(act(parent, 'approve'), /Action unavailable/)
+      await login(4)
+      assert.equal(await read(parent), undefined)
+      await login(0)
+      await act(parent, 'return')
+      await login(1)
+      await act(parent, 'submit')
+      await login(0)
+      await act(parent, 'review')
+      await act(parent, 'approve', { approved: 90 })
+      await login(2)
+      await create('releases', { project, parent, amount: 40 })
+      await assert.rejects(
+        create('releases', { project, parent, amount: 51 }),
+        /Action unavailable/,
+      )
+      await login(1)
+      await create('expenses', { project, parent, amount: 35 })
+      await act(parent, 'reconcile')
+      await login(2)
+      await assert.rejects(act(parent, 'close'), /Action unavailable/)
+      await create('returns', { project, parent, amount: 5 })
+      await act(parent, 'close')
+      assert.equal((await read(parent)).status, 'Closed')
+      await login(3)
+      assert.equal(await read(parent), undefined)
+      assert.equal((await query('select * from contracts')).length, 0)
+    },
+  )
+  await t.test('purchasing and single conversion', async () => {
+    await login(3)
+    const party = await create('suppliers')
+    const lines = [
+      { description: 'Cable', quantity: 3, price: 1.15, unit: 'm' },
+    ]
+    const parent = await create('purchase-requests', { project, lines })
+    assert.equal((await read(parent)).amount, '3.45')
+    await act(parent, 'submit')
+    await login(0)
+    await act(parent, 'approve')
+    await login(3)
+    await create('purchase-orders', { project, parent, party, lines })
+    await assert.rejects(
+      create('purchase-orders', { project, parent, party, lines }),
+      /Action unavailable/,
+    )
+  })
+  await t.test('issued invoices and payment caps', async () => {
+    await login(2)
+    const parent = await create('billing', {
+      project,
+      detail: 'Progress billing',
+      due: '2026-07-01',
+      amount: 50,
+    })
+    await act(parent, 'issue')
+    const payment = await create('collections', {
+      project,
+      parent,
+      amount: 25,
+      reference: 'ABC',
+    })
+    await assert.rejects(
+      create('collections', { project, parent, amount: 25, reference: 'abc' }),
+      /duplicate/,
+    )
+    await assert.rejects(
+      create('collections', { project, parent, amount: 26 }),
+      /Action unavailable/,
+    )
+    await login(0)
+    await assert.rejects(
+      act(parent, 'void', { comment: 'Incorrect amount' }),
+      /Action unavailable/,
+    )
+    await act(payment, 'void', { comment: 'Incorrect amount' })
+    await act(parent, 'void', { comment: 'Incorrect amount' })
+    assert.equal((await read(parent)).status, 'Voided')
+    await query('update profiles set active=false where id=$1', [ids[2]])
+    await login(2)
+    assert.equal(await read(parent), undefined)
+    await assert.rejects(
+      create('collections', { project, parent, amount: 25 }),
+      /Action unavailable/,
+    )
+  })
+  await t.test(
+    'rename, subcontractor cost limits, billing and partial payment',
+    async () => {
+      await login(0)
+      const company = await read(party)
+      await act(party, 'edit', { ...company, name: 'Renamed' })
+      assert.equal((await read((await read(project)).party)).name, 'Renamed')
+      const vendor = await create('subcontractors')
+      const assignment = await create('assignments', {
+        project,
+        party: vendor,
+        amount: 100,
+      })
+      await create('personnel-allocations', {
+        project,
+        parent: assignment,
+        amount: 90,
+      })
+      await assert.rejects(
+        create('personnel-allocations', {
+          project,
+          parent: assignment,
+          amount: 11,
+        }),
+        /Action unavailable/,
+      )
+      const parent = await create('subcontractor-billing', {
+        project,
+        parent: assignment,
+        amount: 95,
+      })
+      await act(parent, 'issue')
+      await create('subcontractor-payments', { project, parent, amount: 65 })
+      await assert.rejects(
+        create('subcontractor-payments', { project, parent, amount: 31 }),
+        /Action unavailable/,
+      )
+    },
+  )
+  await t.test(
+    'restricted evidence, rejection, inbox and mock outbox idempotency',
+    async () => {
+      await login(1)
+      await query('select email_preference(true)')
+      const b = await create('budgets', {
+        project,
+        amount: 45,
+        detail: 'Transport',
+        due: '2026-07-01',
+      })
+      await query("insert into storage.objects values($1,'evidence')", [
+        b + '/' + crypto.randomUUID() + '.pdf',
+      ])
+      await act(b, 'submit')
+      await login(4)
+      assert.equal((await query('select * from storage.objects')).length, 0)
+      assert.equal(
+        (await query('select * from notifications where document=$1', [b]))
+          .length,
+        0,
+      )
+      await assert.rejects(
+        query('select * from next_delivery()'),
+        /permission denied/,
+      )
+      await login(0)
+      await act(b, 'reject')
+      await db.exec('reset role')
+      await query('select reminders()')
+      const seen = new Set()
+      for (let i = 0; i < 50; i++) {
+        const [next] = await query('select * from next_delivery()')
+        if (!next) break
+        assert.equal(seen.has(next.message), false)
+        seen.add(next.message)
+        await query("update delivery_attempts set result='mock' where id=$1", [
+          next.attempt,
+        ])
+      }
+      assert.ok(seen.size > 0 && seen.size < 50)
+    },
+  )
+  await db.close()
+})

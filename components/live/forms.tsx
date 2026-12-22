@@ -1,0 +1,477 @@
+'use client'
+import { useState, type ReactNode } from 'react'
+import { mutate } from '@/lib/live/actions'
+import {
+  rights,
+  labels,
+  today,
+  type Row,
+  type Workspace,
+} from '@/lib/live/model'
+import { Button } from '@/components/ui/button'
+export function Form({
+  op,
+  children,
+  id,
+  revision,
+  label,
+  done,
+}: {
+  op: string
+  children?: ReactNode
+  id?: string
+  revision?: number
+  label?: string
+  done?: () => void
+}) {
+  const [error, set] = useState(''),
+    [busy, wait] = useState(false)
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (busy) return
+        const form = e.currentTarget
+        wait(true)
+        try {
+          const err = await mutate(new FormData(form))
+          set(err || 'Saved')
+          if (!err) {
+            done?.()
+            if (!id) form.reset()
+          }
+        } catch {
+          set('Connection lost. Refresh to check whether the record was saved.')
+        } finally {
+          wait(false)
+        }
+      }}
+    >
+      <input type="hidden" name="op" value={op} />
+      {id && <input type="hidden" name="id" value={id} />}
+      {revision && <input type="hidden" name="revision" value={revision} />}
+      {children}
+      <Button disabled={busy}>{busy ? 'Saving…' : label || op}</Button>
+      {error && <span role="status">{error}</span>}
+    </form>
+  )
+}
+export function Admin({ d, page }: { d: Workspace; page: string }) {
+  const roles = (role?: string) => (
+    <label>
+      Role
+      <select name="role" defaultValue={role || 'Requesting Personnel'}>
+        {d.roles.map((r) => (
+          <option key={r.name}>{r.name}</option>
+        ))}
+      </select>
+    </label>
+  )
+  const projects = d.records.filter((r) => r.kind === 'projects' && !r.archived)
+  if (page === 'settings')
+    return (
+      <>
+        <Form op="organization" label="Update company">
+          {(['name', 'address', 'phone', 'email'] as const).map((k) => (
+            <label key={k}>
+              {k}
+              <input
+                required={k === 'name'}
+                name={k}
+                defaultValue={d.org[k] || ''}
+              />
+            </label>
+          ))}
+        </Form>
+        <h2>Project categories & services</h2>
+        {[
+          { id: '', name: '', active: true, service: false },
+          ...d.categories,
+        ].map((c) => (
+          <Form
+            key={c.id}
+            op="category"
+            label={c.id ? 'Update' : 'Add'}
+            id={c.id}
+          >
+            <input
+              aria-label="Category name"
+              required
+              name="name"
+              defaultValue={c.name}
+            />
+            <label>
+              <input
+                name="service"
+                type="checkbox"
+                defaultChecked={c.service}
+              />{' '}
+              Service
+            </label>
+            <label>
+              <input name="active" type="checkbox" defaultChecked={c.active} />{' '}
+              Active
+            </label>
+          </Form>
+        ))}
+      </>
+    )
+  return (
+    <>
+      <h2>Invite employee</h2>
+      <Form op="invite">
+        <input name="name" required placeholder="Full name" />
+        <input required type="email" name="email" placeholder="Email" />
+        {roles()}
+      </Form>
+      {d.profiles.map((p) => (
+        <details key={p.id}>
+          <summary>
+            {p.name} · {p.role} · {p.active ? 'Active' : 'Inactive'}
+          </summary>
+          <Form op="profile" id={p.id} label="Update profile">
+            <input name="name" required defaultValue={p.name} />
+            {roles(p.role)}
+            <label>
+              <input name="active" type="checkbox" defaultChecked={p.active} />{' '}
+              Active
+            </label>
+          </Form>
+          <Form op="grant" id={p.id} label="Assign project">
+            <select required name="project">
+              {projects.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </Form>
+          {d.access
+            .filter((a) => a.person === p.id)
+            .map((a) => (
+              <Form key={a.project} op="revoke" id={p.id}>
+                {projects.find((r) => r.id === a.project)?.name}
+                <input type="hidden" name="project" value={a.project} />
+              </Form>
+            ))}
+        </details>
+      ))}
+      <h2>Role permissions</h2>
+      {d.roles
+        .filter((r) => r.name !== 'Administrator')
+        .map((r) => (
+          <details key={r.name}>
+            <summary>{r.name}</summary>
+            <Form op="role" label="Save permissions">
+              <input type="hidden" name="name" value={r.name} />
+              {rights.map((x) => (
+                <label key={x}>
+                  <input
+                    type="checkbox"
+                    name="rights"
+                    value={x}
+                    defaultChecked={r.rights.includes(x)}
+                  />
+                  {x.replaceAll('_', ' ')}
+                </label>
+              ))}
+            </Form>
+          </details>
+        ))}
+      <h2>Recent activity</h2>
+      {d.audit.map((a, i) => (
+        <p key={i}>
+          {new Date(a.occurred).toLocaleString('en-PH', {
+            timeZone: 'Asia/Manila',
+          })}{' '}
+          · {d.profiles.find((p) => p.id === a.actor)?.name || 'System'} ·{' '}
+          {a.entity}
+        </p>
+      ))}
+    </>
+  )
+}
+const parents: Record<string, string> = {
+  'purchase-orders': 'purchase-requests',
+  billing: 'customer-orders',
+  collections: 'billing',
+  'subcontractor-billing': 'assignments',
+  'personnel-allocations': 'assignments',
+  'subcontractor-payments': 'subcontractor-billing',
+  expenses: 'budgets',
+  releases: 'budgets',
+  returns: 'budgets',
+  budgets: 'purchase-orders',
+}
+export function Editor({
+  k,
+  d,
+  row,
+  done,
+  source,
+}: {
+  k: string
+  d: Workspace
+  row?: Row
+  done: () => void
+  source?: Row
+}) {
+  const [project, set] = useState(row?.project || source?.project || '')
+  const [parent, link] = useState(row?.parent || source?.id || '')
+  const lines = d.items.filter((i) => i.document === (row?.id || parent))
+  const [count, resize] = useState(lines.length || 1)
+  const directory = ['clients', 'suppliers', 'subcontractors'].includes(k),
+    isProject = k === 'projects',
+    order = k.startsWith('purchase-')
+  const input = (
+    key: keyof Row,
+    title: string,
+    type = 'text',
+    required = true,
+  ) => (
+    <label>
+      {title}
+      <input
+        required={required}
+        name={key}
+        type={type}
+        min={type === 'number' ? (key === 'progress' ? 0 : 0.01) : undefined}
+        max={key === 'progress' ? 100 : undefined}
+        step={type === 'number' ? (key === 'progress' ? 1 : 0.01) : undefined}
+        defaultValue={String(row?.[key] ?? (key === 'day' ? today() : ''))}
+      />
+    </label>
+  )
+  function select(
+    key: 'party' | 'parent' | 'project',
+    kind: string,
+    optional = false,
+  ) {
+    const choices = d.records.filter(
+      (r) =>
+        !r.archived &&
+        (r.kind === kind ||
+          (k === 'budgets' &&
+            key === 'parent' &&
+            r.kind === 'purchase-requests')) &&
+        (key !== 'parent' ||
+          (r.project === project &&
+            (k !== 'purchase-orders' || r.status === 'Approved'))),
+    )
+    return (
+      <label>
+        {labels[kind]}
+        <select
+          name={key}
+          required={!optional}
+          value={
+            key === 'project' ? project : key === 'parent' ? parent : undefined
+          }
+          defaultValue={key === 'party' ? row?.party : undefined}
+          onChange={(e) => {
+            if (key === 'project') {
+              set(e.target.value)
+              link('')
+            }
+            if (key === 'parent') {
+              link(e.target.value)
+              resize(
+                d.items.filter((i) => i.document === e.target.value).length ||
+                  1,
+              )
+            }
+          }}
+        >
+          <option value="">Select {optional ? '(optional)' : ''}</option>
+          {choices.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.reference} · {r.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    )
+  }
+  return (
+    <Form
+      op={row ? 'edit' : 'create'}
+      id={row?.id}
+      revision={row?.revision}
+      done={done}
+      label="Save record"
+    >
+      <input name="kind" type="hidden" value={k} />
+      {input('reference', k === 'expenses' ? 'Receipt reference' : 'Reference')}
+      {input(
+        'name',
+        directory
+          ? 'Company name'
+          : k === 'personnel-allocations'
+            ? 'Personnel'
+            : 'Name or purpose',
+      )}
+      {!directory && !isProject && select('project', 'projects')}
+      {isProject && select('party', 'clients')}
+      {k === 'assignments' && select('party', 'subcontractors')}
+      {k === 'purchase-orders' && select('party', 'suppliers')}
+      {parents[k] &&
+        select(
+          'parent',
+          parents[k],
+          ['billing', 'budgets', 'purchase-orders'].includes(k),
+        )}
+      {input('day', isProject ? 'Start' : 'Date', 'date')}
+      {!directory &&
+        input(
+          'due',
+          k === 'projects' ? 'Target completion' : 'Due or required date',
+          'date',
+          ['projects', 'billing', 'budgets'].includes(k),
+        )}
+      {directory && (
+        <>
+          {input('contact', 'Contact person', 'text', false)}
+          {input('phone', 'Phone', 'tel', false)}
+          {input('email', 'Email', 'email', false)}
+        </>
+      )}
+      {isProject && (
+        <>
+          {(['category', 'service'] as const).map((key) => (
+            <label key={key}>
+              {key}
+              <select name={key} required defaultValue={row?.[key]}>
+                {d.categories
+                  .filter(
+                    (c) =>
+                      c.service === (key === 'service') &&
+                      (c.active || c.id === row?.[key]),
+                  )
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          ))}
+          {input('progress', 'Physical progress (%)', 'number')}
+          {input('completed', 'Actual completion', 'date', false)}
+          {input('contact', 'Responsible personnel', 'text', false)}
+        </>
+      )}
+      {k === 'billing' ? (
+        <label>
+          Billing type
+          <select name="detail" defaultValue={row?.detail}>
+            <option>Down payment</option>
+            <option>Progress billing</option>
+            <option>Final billing</option>
+          </select>
+        </label>
+      ) : (
+        input(
+          'detail',
+          directory
+            ? 'Address'
+            : isProject
+              ? 'Site'
+              : k === 'releases'
+                ? 'Release method'
+                : ['budgets', 'expenses'].includes(k)
+                  ? 'Expense category'
+                  : 'Description',
+          'text',
+          k === 'budgets',
+        )
+      )}
+      {!directory &&
+        !order &&
+        (!isProject ||
+          d.me.role === 'Administrator' ||
+          d.permissions.includes('finance')) &&
+        input(
+          'amount',
+          isProject ? 'Contract value (PHP)' : 'Amount (PHP)',
+          'number',
+        )}
+      {input('notes', 'Scope or notes', 'text', false)}
+      {order && (
+        <fieldset key={parent}>
+          <legend>Goods or services</legend>
+          {Array.from({ length: count }, (_, i) => (
+            <div key={i}>
+              {(['description', 'quantity', 'unit', 'price'] as const).map(
+                (f) => (
+                  <label key={f}>
+                    {f}
+                    <input
+                      required
+                      name={f}
+                      defaultValue={lines[i]?.[f]}
+                      type={
+                        ['quantity', 'price'].includes(f) ? 'number' : 'text'
+                      }
+                      min="0.01"
+                      step="0.01"
+                    />
+                  </label>
+                ),
+              )}
+            </div>
+          ))}
+          <button type="button" onClick={() => resize(count + 1)}>
+            + Add line
+          </button>
+          {count > 1 && (
+            <button type="button" onClick={() => resize(count - 1)}>
+              Remove last
+            </button>
+          )}
+        </fieldset>
+      )}
+    </Form>
+  )
+}
+export function Evidence({ d, row }: { d: Workspace; row: Row }) {
+  const [message, set] = useState('')
+  return (
+    <section>
+      <h2>Supporting documents</h2>
+      {d.files.map((name, i) => (
+        <p key={name}>
+          <a href={'/api/evidence?path=' + row.id + '/' + name}>
+            Download document {i + 1}
+          </a>
+        </p>
+      ))}
+      {row.owner_id === d.me.id &&
+        ['Draft', 'Returned', 'Posted'].includes(row.status) && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const result = await fetch('/api/evidence', {
+                method: 'POST',
+                body: new FormData(e.currentTarget),
+              })
+              if (result.ok) location.reload()
+              else set('Upload failed. Check file type, size and access.')
+            }}
+          >
+            <input name="id" type="hidden" value={row.id} />
+            <label>
+              PDF, JPG or PNG up to 5 MB
+              <input
+                required
+                name="file"
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+              />
+            </label>
+            <button>Upload</button>
+            {message}
+          </form>
+        )}
+    </section>
+  )
+}

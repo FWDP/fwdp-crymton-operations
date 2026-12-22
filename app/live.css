@@ -1,0 +1,279 @@
+.live {
+  font:
+    14px/1.55 'Open Sans',
+    Arial,
+    sans-serif;
+  color: #012133;
+  background: #f3f6f8;
+  min-height: 100vh;
+  --primary: #012133;
+  --primary-hover: #074867;
+  --line: #d4dfe5;
+  --surface: white;
+  --ink: #012133;
+}
+.live h1,
+.live h2 {
+  font-family: 'Red Hat Display', Arial, sans-serif;
+  font-weight: 700;
+  margin: 14px 0;
+}
+.live h1 {
+  font-size: 24px;
+}
+.live h2 {
+  font-size: 18px;
+}
+.live a {
+  color: #005c80;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.live h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+.live.login {
+  display: grid;
+  place-items: center;
+  border-top: 6px solid #a60000;
+  padding: 18px;
+}
+.live form,
+.live section,
+.live details,
+.live .scroll {
+  background: white;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  margin: 10px 0;
+}
+.live form,
+.live .tools,
+.live fieldset div,
+.live header,
+.live dl {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.live.login form {
+  width: min(100%, 400px);
+  padding: 32px;
+  display: grid;
+  gap: 16px;
+  border-top: 3px solid #169fcc;
+}
+.live label,
+.live dt {
+  display: grid;
+  gap: 4px;
+  color: #405465;
+  font-size: 13px;
+  font-weight: 600;
+}
+.live label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+}
+.live input:not([type='checkbox'], [type='hidden']),
+.live select {
+  max-width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #9cb0bd;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 14px;
+  color: #012133;
+}
+.live button {
+  background: #012133;
+  color: white;
+  padding: 9px 14px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.live button:hover {
+  background: #074867;
+}
+.live [role='alert'],
+.live [role='status'] {
+  color: #a60000;
+}
+.live.shell {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+.live aside {
+  background: #012133;
+  color: white;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  padding: 14px;
+}
+.live aside img {
+  background: white;
+  padding: 7px;
+  margin: 0 auto 18px;
+}
+.live nav a,
+.live nav span,
+.live aside small {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 9px;
+  text-decoration: none;
+  color: white;
+  font-size: 13px;
+}
+.live nav a:hover,
+.live nav [aria-current] {
+  background: #104560;
+  box-shadow: inset 3px 0 #169fcc;
+}
+.live nav span,
+.live aside small {
+  color: #a3b5c2;
+  font-size: 12px;
+}
+.live aside small {
+  margin-top: 16px;
+}
+.live main {
+  padding: 0 clamp(12px, 3vw, 42px) 48px;
+  min-width: 0;
+}
+.live header {
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 2px solid #a60000;
+}
+.live header form {
+  margin: 0 0 0 auto;
+  padding: 0;
+}
+.live summary {
+  font-weight: 600;
+}
+.live section form {
+  display: inline-flex;
+  margin: 5px;
+  padding: 6px;
+}
+.live .tools {
+  margin: 14px 0;
+}
+.live dl {
+  align-items: start;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.live .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 10px;
+}
+.live .metrics section {
+  border-top: 3px solid #169fcc;
+  margin: 0;
+}
+.live .scroll {
+  overflow: auto;
+  padding: 0;
+}
+.live table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.live td,
+.live th {
+  padding: 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  min-width: 105px;
+  overflow-wrap: anywhere;
+}
+.live th {
+  background: #012133;
+  color: #fff;
+}
+.live td.money,
+.live th.money {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.live td:nth-child(13) {
+  min-width: 240px;
+}
+.live tbody tr:hover {
+  background: #eff8fc;
+}
+.live form > * {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .live.shell {
+    display: block;
+  }
+  .live aside {
+    height: auto;
+    position: static;
+    padding: 6px;
+  }
+  .live aside img,
+  .live aside small {
+    display: none;
+  }
+  .live nav {
+    display: flex;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .live header img {
+    width: 135px;
+  }
+  .live label {
+    max-width: 100%;
+  }
+  .live header {
+    font-size: 12px;
+  }
+}
+@media print {
+  .live aside,
+  .live button,
+  .live form,
+  .live .tools {
+    display: none;
+  }
+  .live.shell {
+    display: block;
+  }
+  .live .scroll {
+    overflow: visible;
+  }
+  .live td,
+  .live th,
+  .live td:nth-child(13) {
+    min-width: 0;
+    font-size: 8px;
+    padding: 2px;
+  }
+  .live table {
+    table-layout: fixed;
+  }
+  @page {
+    size: landscape;
+  }
+}
