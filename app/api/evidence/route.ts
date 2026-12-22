@@ -6,8 +6,9 @@ export async function POST(req: Request) {
   if (!length || length > 5300000) return fail(413)
   const { profile, db } = await session()
   if (!profile) return fail(403)
-  const form = await req.formData(),
-    file = form.get('file'),
+  const form = await req.formData().catch(() => null)
+  if (!form) return fail(400)
+  const file = form.get('file'),
     id = String(form.get('id'))
   if (
     !(file instanceof File) ||
@@ -29,6 +30,16 @@ export async function POST(req: Request) {
       { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' }[ext]
   )
     return fail(415)
+  const { data: document } = await db
+    .from('records')
+    .select('id')
+    .eq('id', id)
+    .eq('owner_id', profile.id)
+    .eq('archived', false)
+    .in('kind', ['budgets', 'expenses'])
+    .in('status', ['Draft', 'Returned', 'Posted'])
+    .maybeSingle()
+  if (!document) return fail(403)
   const { error } = await db.storage
     .from('evidence')
     .upload(id + '/' + crypto.randomUUID() + '.' + ext, file)
@@ -43,6 +54,14 @@ export async function GET(req: Request) {
     !/^([0-9a-f-]{36})\/([0-9a-f-]{36})\.(pdf|png|jpg)$/.test(path)
   )
     return fail(403)
+  const { data: document } = await db
+    .from('records')
+    .select('id')
+    .eq('id', path.split('/')[0])
+    .eq('archived', false)
+    .in('kind', ['budgets', 'expenses'])
+    .maybeSingle()
+  if (!document) return fail(404)
   const { data } = await db.storage.from('evidence').download(path)
   if (!data) return fail(404)
   return new Response(data, {

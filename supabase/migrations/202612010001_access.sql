@@ -11,7 +11,7 @@ insert into public.roles values
 ('Management','{all_projects,projects,directory,procurement,finance,budgets,review,approve,reject,export}'),
 ('Project Staff','{projects,edit_project,directory,procurement,request,submit,budget}'),
 ('Purchasing Staff','{projects,procurement,purchase,request,submit,export}'),
-('Accounting Staff','{projects,directory,finance,bill,pay,release,procurement,export}'),
+('Accounting Staff','{projects,directory,finance,bill,pay,release,order_summary,export}'),
 ('Requesting Personnel','{projects,submit,budget}');
 create table public.profiles(
  id uuid primary key references auth.users,
@@ -20,9 +20,12 @@ create table public.profiles(
  active boolean not null default true,
  email_enabled boolean not null default false
 );
-create function ops.can(cap text) returns boolean language sql stable security definer set search_path='' as $$
+create function ops.can_for(person_id uuid, cap text) returns boolean language sql stable security definer set search_path='' as $$
  select exists(select from public.profiles p join public.roles r on p.role=r.name
- where p.id=auth.uid() and active and (p.role='Administrator' or (cap<>'admin' and cap=any(rights))))
+ where p.id=person_id and active and (p.role='Administrator' or (cap<>'admin' and cap=any(rights))))
+$$;
+create function ops.can(cap text) returns boolean language sql stable security definer set search_path='' as $$
+ select ops.can_for(auth.uid(),cap)
 $$;
 create table public.organization(
  singleton boolean primary key default true check(singleton),
@@ -67,7 +70,7 @@ create function public.email_preference(enabled boolean) returns void language s
 $$;
 revoke execute on function public.email_preference(boolean) from public,anon;
 grant execute on function public.email_preference(boolean) to authenticated;
-revoke execute on all functions in schema ops from public,anon;
+revoke execute on all functions in schema ops from public,anon,authenticated;
 grant execute on function ops.can(text) to authenticated;
 insert into public.categories(name,service) values ('CCTV Systems',false);
 insert into public.categories(name,service) values ('Fire Detection and Alarm Systems',false);
@@ -98,4 +101,5 @@ insert into public.categories(name,service) values ('Configuration',true);
 insert into public.categories(name,service) values ('Programming',true);
 insert into public.categories(name,service) values ('Preventive Maintenance',true);
 insert into public.categories(name,service) values ('Corrective Maintenance',true);
+revoke all on sequence public.audit_id_seq from public,anon,authenticated;
 commit;

@@ -41,5 +41,11 @@ export async function session(writable = false) {
           .maybeSingle()
       ).data
     : null
-  return { db, profile, user }
+  // Never treat an unverified or mismatched identity as a workspace member.
+  const active =
+    user &&
+    !user.is_anonymous &&
+    profile?.id === user.id &&
+    profile.active === true
+  return { db, profile: active ? profile : null, user }
 }

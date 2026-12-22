@@ -16,6 +16,7 @@ export const rights = [
   'directory',
   'edit_project',
   'procurement',
+  'order_summary',
   'purchase',
   'request',
   'finance',
@@ -53,7 +54,9 @@ export function modules(can: (right: string) => boolean) {
   return Object.keys(createRight).filter((k) => {
     if (k === 'clients') return can('directory')
     if (k === 'projects') return can('projects')
-    if (['suppliers', 'purchase-orders', 'purchase-requests'].includes(k))
+    if (k === 'purchase-orders')
+      return can('procurement') || can('order_summary')
+    if (['suppliers', 'purchase-requests'].includes(k))
       return can('procurement')
     if (['budgets', 'expenses', 'releases', 'returns'].includes(k))
       return can('budget') || can('budgets') || can('finance')

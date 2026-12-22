@@ -26,6 +26,10 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
   await db.exec(
     `create role authenticated;create schema storage;create table storage.buckets(id text,name text,public boolean,file_size_limit int,allowed_mime_types text[]);create table storage.objects(name text,bucket_id text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;create role service_role;create role anon; create schema auth;create table auth.users(id uuid primary key,email text default 'test@example.invalid');create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated;`,
   )
+  // Exercise explicit revocations even with permissive legacy defaults.
+  await db.exec(
+    'alter default privileges in schema public grant all on sequences to anon,authenticated; alter default privileges in schema public grant all on tables to anon,authenticated; alter default privileges grant execute on functions to anon,authenticated',
+  )
   for (const f of readdirSync('supabase/migrations').sort())
     await db.exec(readFileSync('supabase/migrations/' + f, 'utf8'))
   for (const [i, role] of [
@@ -317,6 +321,178 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
         )[0].stage,
         'In progress',
       )
+    },
+  )
+  await t.test(
+    'all application tables have RLS, anon has no table or RPC privileges',
+    async () => {
+      await db.exec('reset role')
+      const tables = await query(
+        "select tablename,rowsecurity from pg_tables where schemaname='public'",
+      )
+      assert.equal(tables.length, 13)
+      for (const table of tables) {
+        assert.equal(table.rowsecurity, true, table.tablename)
+        const [access] = await query(
+          "select has_table_privilege('anon',$1,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') permitted",
+          ['public.' + table.tablename],
+        )
+        assert.equal(access.permitted, false, table.tablename)
+      }
+      assert.deepEqual(
+        await query(
+          "select relname from pg_class where relkind='S' and relnamespace='public'::regnamespace and (has_sequence_privilege('anon',oid,'SELECT,UPDATE,USAGE') or has_sequence_privilege('authenticated',oid,'SELECT,UPDATE,USAGE'))",
+        ),
+        [],
+      )
+      const publicFunctions = await query(
+        "select proname,has_function_privilege('anon',oid,'EXECUTE') anon_access,has_function_privilege('authenticated',oid,'EXECUTE') user_access from pg_proc where pronamespace='public'::regnamespace",
+      )
+      assert.deepEqual(
+        publicFunctions.filter((x) => x.anon_access),
+        [],
+      )
+      assert.deepEqual(
+        publicFunctions
+          .filter((x) => x.user_access)
+          .map((x) => x.proname)
+          .sort(),
+        ['email_preference', 'record_progress', 'transact'],
+      )
+      assert.deepEqual(
+        await query(
+          "select proname from pg_proc where pronamespace='ops'::regnamespace and has_function_privilege('authenticated',oid,'EXECUTE') order by proname",
+        ),
+        ['assigned', 'can', 'visible'].map((proname) => ({ proname })),
+      )
+      await db.exec('set role anon')
+      await assert.rejects(create('clients'), /permission denied/)
+      await assert.rejects(query('select reminders()'), /permission denied/)
+    },
+  )
+  await t.test(
+    'purchasing cannot read or change financial records or grant privileges',
+    async () => {
+      await login(0)
+      const invoice = await create('billing', {
+        project,
+        detail: 'Final billing',
+        amount: 100,
+        due: '2026-07-01',
+      })
+      await act(invoice, 'issue')
+      await login(3)
+      assert.equal(await read(invoice), undefined)
+      assert.deepEqual(
+        await query('select * from history where document=$1', [invoice]),
+        [],
+      )
+      await assert.rejects(
+        create('collections', { parent: invoice, project, amount: 5 }),
+        /Action unavailable/,
+      )
+      await assert.rejects(
+        run('void', { id: invoice, revision: 2, comment: 'Not permitted' }),
+        /Action unavailable/,
+      )
+      await assert.rejects(
+        query('insert into project_access values($1,$2)', [project, ids[0]]),
+        /row-level security/,
+      )
+      assert.deepEqual(
+        await query("update roles set rights=array['finance'] returning name"),
+        [],
+      )
+      await assert.rejects(
+        query("select ops.can_for($1,'admin')", [ids[0]]),
+        /permission denied/,
+      )
+      await assert.rejects(
+        query('select * from next_delivery()'),
+        /permission denied/,
+      )
+      assert.deepEqual(await query('select * from audit'), [])
+      await login(0)
+      assert.equal((await read(invoice)).status, 'Issued')
+      await assert.rejects(query('delete from audit'), /permission denied/)
+      await assert.rejects(
+        query("update history set status='Changed'"),
+        /permission denied/,
+      )
+    },
+  )
+  await t.test(
+    'accounting sees assigned PO summaries without request, supplier or item access',
+    async () => {
+      await login(0)
+      await query('update profiles set active=true where id=$1', [ids[2]])
+      const [order] = await query(
+        "select id,parent from records where kind='purchase-orders'",
+      )
+      await login(2)
+      assert.equal((await read(order.id)).amount, '3.45')
+      assert.equal(await read(order.parent), undefined)
+      assert.deepEqual(await query('select * from items'), [])
+      assert.deepEqual(
+        await query("select * from records where kind='suppliers'"),
+        [],
+      )
+      await assert.rejects(act(order.id, 'deliver'), /Action unavailable/)
+      await login(0)
+      await query('delete from project_access where person=$1', [ids[2]])
+      await login(2)
+      assert.equal(await read(order.id), undefined)
+      assert.deepEqual(await query('select * from contracts'), [])
+      await assert.rejects(
+        create('billing', {
+          project,
+          amount: 5,
+          detail: 'Final billing',
+          due: '2026-07-01',
+        }),
+        /Action unavailable/,
+      )
+    },
+  )
+  await t.test(
+    'unrelated permissive Storage policies cannot widen private evidence access',
+    async () => {
+      await db.exec(
+        'reset role; grant usage on schema storage to anon; grant all on storage.objects to authenticated,anon; create policy other_app on storage.objects for all using(true) with check(true)',
+      )
+      await login(1)
+      const request = await create('budgets', {
+        project,
+        amount: 15,
+        detail: 'Food',
+        due: '2026-06-02',
+      })
+      const path = request + '/' + crypto.randomUUID() + '.png'
+      const upload = (name) =>
+        query("insert into storage.objects values($1,'evidence')", [name])
+      await upload(path)
+      await assert.rejects(
+        upload(request + '/' + crypto.randomUUID() + '.exe'),
+        /row-level security/,
+      )
+      assert.deepEqual(
+        await query(
+          'delete from storage.objects where name=$1 returning name',
+          [path],
+        ),
+        [],
+      )
+      await act(request, 'submit')
+      await assert.rejects(
+        upload(request + '/' + crypto.randomUUID() + '.jpg'),
+        /row-level security/,
+      )
+      await login(4)
+      assert.deepEqual(await query('select * from storage.objects'), [])
+      await assert.rejects(upload(path), /row-level security/)
+      await db.exec('set role anon')
+      assert.deepEqual(await query('select * from storage.objects'), [])
+      await assert.rejects(upload(path), /row-level security/)
     },
   )
   await db.close()

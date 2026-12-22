@@ -188,3 +188,50 @@ for (const kind of ['invite', 'recovery']) {
     },
   )
 }
+
+for (const [login, denied] of [
+  [
+    'buyer',
+    ['users', 'settings', 'billing', 'accounting', 'budgets', 'collections'],
+  ],
+  ['finance', ['users', 'settings', 'purchase-requests', 'suppliers']],
+  ['disabled', ['users', 'projects', 'billing', 'password']],
+] as const) {
+  test('server denies restricted routes for ' + login, async ({ page }) => {
+    test.skip(
+      process.env.LOCAL_PROTOCOL_FIXTURE !== '1',
+      'Requires local fixture',
+    )
+    await page.goto('/')
+    await page
+      .getByLabel('Email', { exact: true })
+      .fill(login + '@example.invalid')
+    await page.getByLabel('Password', { exact: true }).fill('fixture')
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    const disabled = login === 'disabled'
+    await expect(
+      disabled
+        ? page.getByText('No active workspace access.')
+        : page.getByRole('heading', { name: 'Dashboard' }),
+    ).toBeVisible()
+    for (const route of denied) {
+      const response = await page.goto('/' + route)
+      if (disabled)
+        await expect(
+          page.getByText('No active workspace access.'),
+        ).toBeVisible()
+      else expect(response?.status()).toBe(404)
+    }
+    if (!disabled) {
+      expect((await page.goto('/purchase-orders'))?.status()).toBe(200)
+      await expect(
+        page.getByRole('button', { name: 'New record' }),
+      ).toHaveCount(login === 'buyer' ? 1 : 0)
+    }
+    await page.goto('/')
+    await page.getByText('Sign out').click()
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    await page.goto('/users')
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  })
+}

@@ -1,5 +1,5 @@
 begin;
-create function ops.allowed(ok boolean) returns void language plpgsql as $$
+create function ops.allowed(ok boolean) returns void language plpgsql set search_path='' as $$
 begin
  if ok is not true then raise exception 'Action unavailable. Check access, status, references and amounts.'; end if;
 end $$;
@@ -20,7 +20,7 @@ declare
 begin
  perform ops.allowed(ops.can('projects'));
  if action<>'create' then
-  select * into original from public.records where id=(data->>'id')::uuid for update;
+  select * into original from public.records where id=(data->>'id')::uuid and ops.visible(records) for update;
   perform ops.allowed(found and ops.visible(original) and not original.archived and original.revision=(data->>'revision')::int);
   r:=original;
  end if;
@@ -49,8 +49,8 @@ begin
   if k in ('clients','suppliers','subcontractors','projects') then
    perform ops.allowed(r.project is null);
   else
+   perform ops.allowed(ops.assigned(r.project));
    p:=ops.related(r.project,'projects');
-   perform ops.allowed(ops.assigned(p.id));
   end if;
   if k not in ('billing','purchase-orders','personnel-allocations','subcontractor-billing','subcontractor-payments','collections','releases','expenses','returns','budgets') then
    perform ops.allowed(r.parent is null);
@@ -74,6 +74,7 @@ begin
      linked:=ops.related(r.parent,'purchase-requests',p.id);
      perform ops.allowed(linked.status='Approved');
      update public.records set status='Converted',revision=revision+1 where id=r.parent;
+     insert into public.history(document,status) values(r.parent,'Converted');
     end if;
    end if;
    perform ops.allowed(not exists(select from jsonb_array_elements(data->'lines') line
@@ -99,6 +100,7 @@ begin
    if k='releases' then
     perform ops.allowed(linked.status in ('Approved','Funds Released') and a+r.amount<=linked.approved);
     update public.records set status='Funds Released',revision=revision+1 where id=r.parent;
+    insert into public.history(document,status,amount) values(r.parent,'Funds Released',r.amount);
    else
     perform ops.allowed(linked.status in ('Funds Released','For Reconciliation'));
     if k='expenses' then perform ops.allowed(linked.owner_id=auth.uid() or ops.can('admin'));
@@ -166,11 +168,11 @@ begin
  end if;
  insert into public.history(document,status,notes,amount) values(r.id,case when r.archived then 'Archived' else r.status end,data->>'comment',coalesce(r.approved,r.amount));
  insert into public.notifications(recipient,document,event)
- select id,r.id,r.status||' #'||coalesce(original.revision+1,1) from public.profiles where active and
+ select id,r.id,r.status||' #'||coalesce(original.revision+1,1) from public.profiles where active and ops.visible_for(id,r) and
  (id=coalesce(linked.owner_id,r.owner_id) or role in ('Administrator','Management','Accounting Staff')) on conflict do nothing;
  return r.id;
 end $$;
-revoke execute on all functions in schema ops from public,anon;
+revoke execute on function ops.allowed(boolean),ops.related(uuid,public.module,uuid),ops.total(uuid,public.module) from public,anon,authenticated;
 revoke execute on function public.transact(text,jsonb) from public,anon;
 grant execute on function public.transact(text,jsonb) to authenticated;
 commit;

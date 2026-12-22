@@ -137,6 +137,7 @@ export default async function Page({
   ]
   const results = await Promise.all(
     tables.map(async (t) => {
+      if (!admin && (t === 'audit' || t === 'project_access')) return []
       const rows = []
       for (let start = 0; ; start += 500) {
         const order =

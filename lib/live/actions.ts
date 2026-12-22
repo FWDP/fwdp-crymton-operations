@@ -45,6 +45,7 @@ export async function auth(form: FormData) {
   redirect('/')
 }
 export async function mutate(form: FormData) {
+  if (!configured) return 'Workspace unavailable.'
   const { db, profile } = await session(true)
   if (!profile) return 'Access unavailable. Sign in again.'
   const val = (k: string) => String(form.get(k) ?? '').trim()
@@ -69,6 +70,12 @@ export async function mutate(form: FormData) {
     if (!role.data)
       return 'Choose an existing role before inviting this employee.'
   }
+  if (
+    op === 'profile' &&
+    id === profile.id &&
+    (val('role') !== profile.role || !form.has('active'))
+  )
+    return 'A second administrator must change your access.'
   const fields = Object.fromEntries(
     [...form]
       .filter(([k]) => !k.startsWith('$') && k !== 'op')

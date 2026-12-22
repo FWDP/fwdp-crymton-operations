@@ -33,4 +33,4 @@ Phase 1 is the default presentation build on branch `feature/crymton-phase-1-dem
 
 ## Development integration update
 
-The branch now includes a sixth migration for progress history, narrower administration grants and protection against self-demotion. The existing Vercel project and its production .vercel.app address remain the release target. The deployment owner must review the migrations and disable public signups before granting access. Use the read-only preflight in [environment setup](ENVIRONMENT_SETUP.md). Operational email is disabled until explicitly configured.
+The branch now includes a sixth migration for progress history, narrower administration grants and protection against self-demotion. The existing Vercel project and its production .vercel.app address remain the release target. Public signup is disabled in the latest development Auth check. Review the [staging migration runbook](STAGING_SECURITY_REVIEW.md) and verify hosted history before granting access. Use the read-only preflight in [environment setup](ENVIRONMENT_SETUP.md). Operational email is disabled until explicitly configured.

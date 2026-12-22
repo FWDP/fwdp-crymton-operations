@@ -1,6 +1,6 @@
 # CRYMTON Operations · Phase 1
 
-The default build uses Supabase and requires configuration. Begin with [environment setup](docs/ENVIRONMENT_SETUP.md), [implementation status](docs/IMPLEMENTATION_STATUS.md) and [deployment](docs/DEPLOYMENT.md). This branch is for staging validation.
+The default build uses Supabase and requires configuration. Begin with the [security review and development migration gates](docs/STAGING_SECURITY_REVIEW.md), [environment setup](docs/ENVIRONMENT_SETUP.md), [implementation status](docs/IMPLEMENTATION_STATUS.md) and [deployment](docs/DEPLOYMENT.md). This branch is for staging validation.
 
 Run `npm ci`, `npm run test:db` and `npm run test:isolated` for isolated checks. Rebuild after changing public environment variables. For the original local-only browser demo set `CRYMTON_LOCAL_DEMO=1` when building and running. Add `NEXT_PUBLIC_APP_EDITION=full` for the comprehensive edition. Never enable demo mode on a hosted instance.
 
