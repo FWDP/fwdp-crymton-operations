@@ -235,3 +235,291 @@ for (const [login, denied] of [
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
   })
 }
+
+import type { Page } from '@playwright/test'
+import * as XLSX from 'xlsx'
+
+async function signIn(p: Page, name: string) {
+  await p.goto('/')
+  await p.getByLabel('Email', { exact: true }).fill(name + '@example.invalid')
+  await p.getByLabel('Password', { exact: true }).fill('fixture')
+  await p.getByRole('button', { name: 'Sign in' }).click()
+  await expect(p.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+}
+for (const [name, allowed, denied] of [
+  ['management', 'accounting', 'users'],
+  ['site', 'purchase-requests', 'accounting'],
+  ['staff', 'budgets', 'purchase-orders'],
+]) {
+  test('direct access and forbidden API for ' + name, async ({ page }) => {
+    test.skip(process.env.LOCAL_PROTOCOL_FIXTURE !== '1')
+    await signIn(page, name)
+    expect((await page.goto('/' + allowed))?.status()).toBe(200)
+    for (const route of new Set(['settings', 'users', denied]))
+      expect((await page.goto('/' + route))?.status()).toBe(404)
+    expect(
+      (
+        await page.request.post('/api/evidence', {
+          headers: { origin: 'https://example.invalid' },
+          data: 'bad',
+        })
+      ).status(),
+    ).toBe(403)
+    await page.goto('/help')
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(page.getByText(/Read-only walkthrough · 2/)).toBeVisible()
+  })
+}
+
+test('six-role project lifecycle, private evidence, reconciliation and Excel', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.skip(process.env.LOCAL_PROTOCOL_FIXTURE !== '1')
+  test.setTimeout(180000)
+  page.setDefaultTimeout(8000)
+  const admin = page
+  const other = async (name: string) => {
+    const p = await browser.newPage({ baseURL })
+    p.setDefaultTimeout(8000)
+    await signIn(p, name)
+    return p
+  }
+  await signIn(admin, 'admin')
+  const click = (p: Page, name: string) =>
+    p.getByRole('button', { name, exact: true }).click()
+  const create = async (
+    p: Page,
+    kind: string,
+    ref: string,
+    values: Record<string, string> = {},
+  ) => {
+    await p.goto('/' + kind)
+    await click(p, 'New record')
+    const form = p.locator('form').filter({ hasText: 'Save record' })
+    for (const [key, value] of Object.entries({
+      reference: ref,
+      name: ref,
+      ...values,
+    })) {
+      const field = form.locator('[name="' + key + '"]')
+      if (value.startsWith('#')) {
+        const opt = field
+          .locator('option')
+          .filter({ hasText: value.slice(1) })
+          .first()
+        await field.selectOption(
+          (await opt.getAttribute('value', { timeout: 4000 }))!,
+        )
+      } else await field.fill(value)
+    }
+    await click(p, 'Save record')
+    const link = p.getByRole('link', { name: ref }).first()
+    await expect(link, ref).toBeVisible()
+    const url = (await link.getAttribute('href'))!
+    await p.goto(url)
+    return url
+  }
+  const act = async (p: Page, op: string) => {
+    await click(p, op)
+    await expect(p.getByRole('button', { name: op, exact: true })).toHaveCount(
+      0,
+    )
+  }
+  await admin.goto('/users')
+  await admin.getByPlaceholder('Full name').fill('QA invitation')
+  await admin.getByPlaceholder('Email').fill('invited@example.invalid')
+  await click(admin, 'invite')
+  await expect(
+    admin.getByText(/QA invitation · Requesting Personnel/),
+  ).toBeVisible()
+  const invited = admin.locator('details').filter({ hasText: 'QA invitation' })
+  await invited.locator('summary').click()
+  await invited.locator('select[name=role]').selectOption('Project Staff')
+  await invited.getByText('Update profile').click()
+  await expect(invited.locator('summary')).toContainText('Project Staff')
+  await create(admin, 'clients', 'QA-Customer')
+  await create(admin, 'subcontractors', 'QA-Installer')
+  const project = await create(admin, 'projects', 'QA-Orchid', {
+    party: '#QA-Customer',
+    due: '2099-01-01',
+    progress: '15',
+    amount: '350000',
+  })
+  const site = await other('site')
+  expect((await site.goto(project))?.status()).toBe(404)
+  await admin.goto('/users')
+  for (const name of ['site', 'buyer', 'finance', 'staff']) {
+    const panel = admin.locator('details').filter({
+      has: admin
+        .locator('summary')
+        .filter({ hasText: new RegExp('^' + name + ' ·') }),
+    })
+    await panel.locator('summary').click()
+    await panel
+      .locator('select[name=project]')
+      .selectOption(project.split('/').pop()!)
+    await panel.getByText('Assign project').click()
+    await expect(panel.getByText('revoke')).toBeVisible()
+  }
+  expect((await site.goto(project))?.status()).toBe(200)
+  const manager = await other('management'),
+    buyer = await other('buyer'),
+    staff = await other('staff'),
+    finance = await other('finance')
+  const scope = { project: '#QA-Orchid' }
+  const due = '2099-01-01'
+  await create(buyer, 'suppliers', 'QA-Supply')
+  const request = await create(site, 'purchase-requests', 'QA-Equipment', {
+    ...scope,
+    description: 'Cabling',
+    unit: 'm',
+    quantity: '100.125',
+    price: '1000',
+  })
+  await act(site, 'submit')
+  await manager.goto(request)
+  await act(manager, 'approve')
+  await create(buyer, 'purchase-orders', 'QA-Materials', {
+    ...scope,
+    party: '#QA-Supply',
+    parent: '#QA-Equipment',
+    quantity: '120',
+    price: '1000',
+  })
+  await act(buyer, 'deliver')
+  await create(admin, 'assignments', 'QA-Contract', {
+    ...scope,
+    party: '#QA-Installer',
+    amount: '60000',
+  })
+  const assignment = { ...scope, parent: '#QA-Contract' }
+  await create(admin, 'personnel-allocations', 'QA-Labour', {
+    ...assignment,
+    amount: '30000',
+  })
+  await create(finance, 'subcontractor-billing', 'QA-VendorBill', {
+    ...assignment,
+    amount: '60000',
+  })
+  await act(finance, 'issue')
+  await create(finance, 'subcontractor-payments', 'QA-VendorPaid', {
+    ...scope,
+    parent: '#QA-VendorBill',
+    amount: '30000',
+  })
+  const budget = await create(staff, 'budgets', 'QA-Travel', {
+    ...scope,
+    due,
+    detail: 'Transport',
+    amount: '25000',
+  })
+  const upload = async (content: string) => {
+    await staff.locator('input[type=file]').setInputFiles({
+      name: 'receipt.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(content),
+    })
+    await click(staff, 'Upload')
+  }
+  await upload('invalid')
+  await expect(staff.getByText(/Upload failed/)).toBeVisible()
+  await upload('%PDF-fixture')
+  const path = (await staff
+    .getByText('Download document 1')
+    .getAttribute('href', { timeout: 6000 }))!
+  expect((await staff.request.get(path)).status()).toBe(200)
+  expect((await buyer.request.get(path)).status()).toBe(404)
+  await act(staff, 'submit')
+  await manager.goto(budget)
+  await manager.getByLabel('Approved PHP').fill('22000')
+  await act(manager, 'approve')
+  const funds = { ...scope, parent: '#QA-Travel' }
+  await create(finance, 'releases', 'QA-Advance', { ...funds, amount: '22000' })
+  await create(staff, 'expenses', 'QA-Expense', { ...funds, amount: '20000' })
+  await staff.goto(budget)
+  await act(staff, 'reconcile')
+  await finance.goto(budget)
+  await click(finance, 'close')
+  await expect(finance.getByText(/Could not save/)).toBeVisible()
+  await create(finance, 'returns', 'QA-Refund', { ...funds, amount: '2000' })
+  await finance.goto(budget)
+  await act(finance, 'close')
+  await expect(finance.getByText(/To reconcile ₱0.00/).first()).toBeVisible()
+  await create(finance, 'customer-orders', 'QA-Order', {
+    ...scope,
+    amount: '350000',
+  })
+  await create(finance, 'billing', 'QA-Invoice', {
+    ...scope,
+    parent: '#QA-Order',
+    due,
+    amount: '350000',
+  })
+  await act(finance, 'issue')
+  await create(finance, 'collections', 'QA-Receipt', {
+    ...scope,
+    parent: '#QA-Invoice',
+    amount: '255000',
+  })
+  await finance.goto('/accounting')
+  await expect(
+    finance.getByText(/Outstanding ₱95,000.00/).first(),
+  ).toBeVisible()
+  await finance.goto(project)
+  for (const width of [390, 820, 1440]) {
+    await finance.setViewportSize({ width, height: 900 })
+    await expect(
+      finance.getByText(/Direct costs ₱200,000.00.*₱150,000.00/).first(),
+    ).toBeVisible()
+    expect(
+      await finance.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+    expect(
+      await finance.evaluate(() =>
+        Array.from(document.images).every((i) => i.naturalWidth > 0),
+      ),
+    ).toBeTruthy()
+    if (process.env.QA_EVIDENCE === '1')
+      await finance.screenshot({
+        path: 'docs/qa/evidence/project-' + width + '.png',
+        fullPage: true,
+      })
+  }
+  await finance.goto('/reports')
+  await finance.getByRole('searchbox').fill('QA-Orchid')
+  const download = finance.waitForEvent('download')
+  await click(finance, 'Excel')
+  const book = XLSX.readFile(await (await download).path())
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+    book.Sheets.CRYMTON,
+  )
+  expect(rows.find((r) => r.Reference === 'QA-Orchid')).toMatchObject({
+    PHP: 350000,
+    'Direct costs (PHP)': 200000,
+    'Gross profit (PHP)': 150000,
+  })
+  expect(rows.find((r) => r.Reference === 'QA-Invoice')).toMatchObject({
+    'Outstanding (PHP)': 95000,
+  })
+  await staff.goto('/notifications')
+  await expect(
+    staff.getByText('Mark read', { exact: true }).first(),
+  ).toBeVisible()
+  await click(staff, 'Mark all as read')
+  await expect(staff.getByText('Mark read', { exact: true })).toHaveCount(0)
+  await admin.goto('/users')
+  await admin
+    .locator('summary')
+    .filter({ hasText: /^site ·/ })
+    .click()
+  const revoke = admin
+    .locator('details')
+    .filter({ has: admin.locator('summary').filter({ hasText: /^site ·/ }) })
+    .getByRole('button', { name: 'revoke' })
+  await revoke.click()
+  await expect(revoke).toHaveCount(0)
+  expect((await site.goto(project))?.status()).toBe(404)
+  for (const p of [staff, site, buyer, manager, finance]) await p.close()
+})

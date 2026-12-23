@@ -88,6 +88,28 @@ export function Live({
       return 'Overdue'
     return r.status
   }
+  // Commitments and actual spend. Allocations, settlement and cash
+  // movements do not add a second cost to the project.
+  function financials(r: Row) {
+    if (
+      r.kind !== 'projects' ||
+      !can('finance') ||
+      !(can('procurement') || can('order_summary')) ||
+      !r.amount
+    )
+      return null
+    const costs = sum(
+      related(r).filter(
+        (x) =>
+          x.project === r.id &&
+          ((x.kind === 'purchase-orders' &&
+            ['Ordered', 'Delivered'].includes(x.status)) ||
+            (x.kind === 'assignments' && x.status === 'Active') ||
+            (x.kind === 'expenses' && x.status === 'Posted')),
+      ),
+    )
+    return { costs, profit: Math.round((r.amount - costs) * 100) / 100 }
+  }
   function summary(r: Row) {
     if (r.kind === 'budgets') {
       const released = value(r, 'releases'),
@@ -137,6 +159,7 @@ export function Live({
             ),
           ),
         )
+      const totals = financials(r)
       const days = (date: string) =>
         Math.round((Date.parse(date) - Date.parse(r.day)) / 86400000)
       return (
@@ -156,7 +179,13 @@ export function Live({
             ' · Outstanding ' +
             peso(billed - paid) +
             ' · Unbilled ' +
-            peso(r.amount - billed)
+            peso(r.amount - billed) +
+            (totals
+              ? ' · Direct costs ' +
+                peso(totals.costs) +
+                ' · Gross profit before overhead and taxes ' +
+                peso(totals.profit)
+              : '')
           : '')
       )
     }
@@ -164,6 +193,7 @@ export function Live({
   }
   function report(r: Row) {
     const project = r.kind === 'projects' ? r : find(r.project)
+    const totals = financials(r)
     return {
       Module: labels[r.kind],
       Reference: r.reference,
@@ -185,8 +215,11 @@ export function Live({
             ? 'Completed'
             : d.updates.find((u) => u.project === r.id)?.stage || 'Active'
           : '',
-      PHP: r.amount ?? '',
+      PHP: r.amount == null ? '' : Number(r.amount),
       Details: summary(r),
+      'Direct costs (PHP)': totals?.costs ?? '',
+      'Gross profit (PHP)': totals?.profit ?? '',
+      'Outstanding (PHP)': bill(r) && r.status === 'Issued' ? balance(r) : '',
       Personnel:
         r.contact ||
         d.profiles.find((p) => p.id === r.owner_id)?.name ||
@@ -196,7 +229,7 @@ export function Live({
       Service: d.categories.find((c) => c.id === r.service)?.name || '',
       Completed: r.completed || '',
       Description: r.detail || '',
-      Contact: r.phone || r.email || '',
+      Contact: [r.phone, r.email].filter(Boolean).join(' · '),
     }
   }
   function columns(r: Row) {
@@ -527,28 +560,15 @@ export function Live({
                 <dl>
                   {Object.entries(report(row)).map(
                     ([k, v]) =>
-                      v !== '' && (
+                      v !== '' &&
+                      !k.endsWith('(PHP)') && (
                         <div key={k}>
                           <dt>{k}</dt>
-                          <dd>{v}</dd>
+                          <dd>{k === 'PHP' ? peso(Number(v)) : v}</dd>
                         </div>
                       ),
                   )}
                 </dl>
-                <p>
-                  {[
-                    row.email,
-                    row.phone,
-                    row.detail,
-                    ...d.categories
-                      .filter((c) => [row.category, row.service].includes(c.id))
-                      .map((c) => c.name),
-                    row.completed,
-                    row.snapshot?.counterparty,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
                 {d.items
                   .filter((i) => i.document === id)
                   .map((i, n) => (

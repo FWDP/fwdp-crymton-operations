@@ -495,5 +495,54 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
       await assert.rejects(upload(path), /row-level security/)
     },
   )
+  await t.test(
+    'administrator cannot approve own budget or archive linked customer',
+    async () => {
+      await login(0)
+      const budget = await create('budgets', {
+        project,
+        amount: 25000,
+        due: '2026-06-05',
+        detail: 'Transport',
+      })
+      await act(budget, 'submit')
+      await assert.rejects(
+        act(budget, 'approve', { approved: 22000 }),
+        /Action unavailable/,
+      )
+      await assert.rejects(act(party, 'archive'), /Action unavailable/)
+      assert.equal((await read(budget)).status, 'Submitted')
+      assert.equal((await read(party)).archived, false)
+    },
+  )
+  await t.test(
+    'management and project staff cannot promote themselves or post collections',
+    async () => {
+      for (const role of ['Management', 'Project Staff']) {
+        await login(0)
+        await query('update profiles set role=$1 where id=$2', [role, ids[4]])
+        await login(4)
+        assert.equal((await read(project)).id, project)
+        assert.deepEqual(
+          await query(
+            "update profiles set role='Administrator' where id=$1 returning id",
+            [ids[4]],
+          ),
+          [],
+        )
+        assert.equal(
+          (await query('select role from profiles where id=$1', [ids[4]]))[0]
+            .role,
+          role,
+        )
+        await assert.rejects(
+          create('collections', { project, amount: 100 }),
+          /Action unavailable/,
+        )
+        await assert.rejects(create('clients'), /Action unavailable/)
+        assert.deepEqual(await query('select * from audit'), [])
+      }
+    },
+  )
   await db.close()
 })

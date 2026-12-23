@@ -259,6 +259,14 @@ export function Editor({
     kind: string,
     optional = false,
   ) {
+    const eligible: Record<string, string[]> = {
+      'purchase-orders': ['Approved'],
+      collections: ['Issued'],
+      'subcontractor-payments': ['Issued'],
+      releases: ['Approved', 'Funds Released'],
+      expenses: ['Funds Released', 'For Reconciliation'],
+      returns: ['Funds Released', 'For Reconciliation'],
+    }
     const choices = d.records.filter(
       (r) =>
         !r.archived &&
@@ -268,7 +276,10 @@ export function Editor({
             r.kind === 'purchase-requests')) &&
         (key !== 'parent' ||
           (r.project === project &&
-            (k !== 'purchase-orders' || r.status === 'Approved'))),
+            (!eligible[k] || eligible[k].includes(r.status)) &&
+            (k !== 'expenses' ||
+              d.me.role === 'Administrator' ||
+              r.owner_id === d.me.id))),
     )
     return (
       <label>
@@ -424,8 +435,8 @@ export function Editor({
                       type={
                         ['quantity', 'price'].includes(f) ? 'number' : 'text'
                       }
-                      min="0.01"
-                      step="0.01"
+                      min={f === 'quantity' ? '0.001' : '0.01'}
+                      step={f === 'quantity' ? '0.001' : '0.01'}
                     />
                   </label>
                 ),
