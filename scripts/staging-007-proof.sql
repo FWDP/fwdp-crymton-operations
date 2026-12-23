@@ -10,7 +10,7 @@ declare
   prefix constant text := 'QA50ae9ac5da98-';
   tag text := 'QA007-'||gen_random_uuid()::text;
   project_id uuid; supplier uuid; buyer uuid; staff uuid; finance uuid; reviewer uuid;
-  budget uuid; request_id uuid; invoice uuid; revision_test uuid; posted uuid; base jsonb; order_data jsonb;
+  budget uuid; request_id uuid; invoice uuid; revision_test uuid; partial_request uuid; discounted uuid; posted uuid; base jsonb; order_data jsonb;
   phase text := 'controlled data preflight';
   finished boolean := false;
 begin
@@ -55,14 +55,19 @@ begin
 
     phase:='partial release and P1001 expense';
     perform set_config('request.jwt.claim.sub',finance::text,true);
-    perform public.transact('create',base||jsonb_build_object('kind','releases','reference',tag,'parent',budget,'amount',40));
+    perform public.transact('create',base||jsonb_build_object('kind','releases','reference',tag,'parent',budget,'amount',15));
+    begin
+      perform public.transact('create',base||jsonb_build_object('kind','releases','reference',tag||'B','parent',budget,'amount',75.01));
+      raise exception using errcode='P7001';
+    exception when sqlstate 'P0001' then null; end;
+    perform public.transact('create',base||jsonb_build_object('kind','releases','reference',tag||'B','parent',budget,'amount',25));
     perform set_config('request.jwt.claim.sub',staff::text,true);
     begin
       perform public.transact('create',base||jsonb_build_object('kind','expenses','reference',tag,'parent',budget,'amount',40.01));
       raise exception 'Excess expense accepted';
     exception when sqlstate 'P1001' then null; end;
     perform public.transact('create',base||jsonb_build_object('kind','expenses','reference',tag,'parent',budget,'amount',35));
-    perform public.transact('reconcile',jsonb_build_object('id',budget,'revision',4));
+    perform public.transact('reconcile',jsonb_build_object('id',budget,'revision',5));
 
     phase:='P1001 return and exact closure';
     perform set_config('request.jwt.claim.sub',finance::text,true);
@@ -77,7 +82,7 @@ begin
       raise exception 'Expense after return accepted';
     exception when sqlstate 'P1001' then null; end;
     perform set_config('request.jwt.claim.sub',finance::text,true);
-    perform public.transact('close',jsonb_build_object('id',budget,'revision',5));
+    perform public.transact('close',jsonb_build_object('id',budget,'revision',6));
     if not exists(select from public.records where id=budget and status='Closed' and approved=90)
       then raise exception 'Balance'; end if;
 
@@ -122,6 +127,22 @@ begin
       or not exists(select from public.records where id=request_id and status='Converted')
       then raise exception 'Exact conversion'; end if;
 
+    phase:='partial approval and below-limit conversion';
+    partial_request:=public.transact('create',(order_data-'parent'-'party')||jsonb_build_object('kind','purchase-requests','reference',tag||'P'));
+    perform public.transact('submit',jsonb_build_object('id',partial_request,'revision',1));
+    perform set_config('request.jwt.claim.sub',reviewer::text,true);
+    perform public.transact('approve',jsonb_build_object('id',partial_request,'revision',2,'approved',90));
+    perform set_config('request.jwt.claim.sub',buyer::text,true);
+    order_data:=order_data||jsonb_build_object('reference',tag||'P','parent',partial_request);
+    begin
+      perform public.transact('create',jsonb_set(order_data,'{lines,1,price}','40.01'));
+      raise exception 'Exceeded partial approval';
+    exception when sqlstate 'P1002' then null; end;
+    discounted:=public.transact('create',jsonb_set(order_data,'{lines,1,price}','39.99'));
+    if not exists(select from public.records where id=discounted and amount=89.99)
+      or not exists(select from public.records where id=partial_request and approved=90 and status='Converted')
+      then raise exception 'Discounted conversion'; end if;
+
     phase:='return, resubmit and reject';
     revision_test:=public.transact('create',(order_data-'parent'-'party')||jsonb_build_object('kind','purchase-requests','reference',tag||'R'));
     perform public.transact('submit',jsonb_build_object('id',revision_test,'revision',1));
@@ -135,7 +156,7 @@ begin
 
     phase:='stored audit and ledger';
     reset role;
-    if ops.total(invoice,'collections')<>100 or ops.total(budget,'expenses')<>35 or ops.total(budget,'returns')<>5
+    if ops.total(budget,'releases')<>40 or ops.total(invoice,'collections')<>100 or ops.total(budget,'expenses')<>35 or ops.total(budget,'returns')<>5
       or not exists(select from public.audit where entity='records' and actor=buyer and current_data->>'id'=posted::text)
       or not exists(select from public.history where document=budget and actor=reviewer and status='Approved')
       then raise exception 'Attribution or total'; end if;
@@ -147,16 +168,16 @@ begin
   phase:='rollback';
   if exists(select from public.records where name=tag)
     or exists(select from public.audit where current_data->>'name'=tag)
-    or exists(select from public.history where document in (budget,request_id,posted,invoice))
-    or exists(select from public.notifications where document in (budget,request_id,posted,invoice))
+    or exists(select from public.history where document in (budget,request_id,posted,invoice,partial_request,discounted,revision_test))
+    or exists(select from public.notifications where document in (budget,request_id,posted,invoice,partial_request,discounted,revision_test))
     then raise exception 'Residual data'; end if;
   perform set_config('qa.proof','PASS',true);
-  raise notice 'QA007 PASS: P1001 x3, P1002, exact limits, settlement, attribution and rollback';
+  raise notice 'QA007 PASS: P1001 x3, P1002 x2, exact limits, settlement, attribution and rollback';
 exception when others then
   raise exception 'QA007 stopped at % (SQLSTATE %)',phase,sqlstate;
 end $proof$;
 select current_setting('qa.proof') as enforcement_and_rollback,
-       '40.01 / 40 and 5.01 / 5 rejected' as p1001,
-       '100.01 / 100 rejected' as p1002,
-       'closed, converted, settled, attributed' as positive_checks;
+       '40.01 / 40, 5.01 / 5 and 0.01 / 0 rejected' as p1001,
+       '100.01 / 100 and 90.01 / 90 rejected' as p1002,
+       '15 + 25 released, closed, 100 and 89.99 converted, settled, attributed' as positive_checks;
 rollback;

@@ -1,6 +1,6 @@
 # Mac hosted QA runner · internal use
 
-QA2b72a091c621 passed 10/10 per operator. Do not repeat by default. Use [the remaining private checks](MAC_HOSTED_QA.md). The runner instructions below remain available for regressions.
+QA2b72a091c621 passed 10/10 per verified ZIP. Do not repeat by default. Use [the remaining private checks](MAC_HOSTED_QA.md). The runner instructions below remain available for regressions.
 
 Run from your existing Git checkout. This Playwright Library runner has its own headed Chromium configuration and reporter. It never starts a local server or imports the fixture. The only application origin is the [protected feature Preview](https://fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app/). Authentication may redirect through Vercel and your identity provider. No automation bypass, database key or .env file is required.
 

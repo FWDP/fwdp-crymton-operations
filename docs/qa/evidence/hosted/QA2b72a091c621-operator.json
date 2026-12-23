@@ -1,5 +1,5 @@
 {
-  "source": "Operator confirmation in chat. Archive unavailable for direct inspection.",
+  "source": "Operator confirmed migration history and installation. Read-only archive inspected separately.",
   "run": "QA2b72a091c621",
   "revision": "0d0a88153dd9a6640b5d0b83eb4498af21c2ace3",
   "mode": "Hosted read-only regression",
@@ -7,6 +7,12 @@
   "total": 10,
   "migration_versions_matched": 7,
   "migration_007_dry_run_and_application": "succeeded",
-  "post_migration": {"guard_installed":true,"overdrawn":0,"over_approval":0,"unbalanced_closed":0},
-  "hosted_enforcement_proof":"PENDING"
+  "post_migration": {
+    "guard_installed": true,
+    "overdrawn": 0,
+    "over_approval": 0,
+    "unbalanced_closed": 0
+  },
+  "hosted_enforcement_proof": "PENDING",
+  "archive_sha256": "206de8005030d717d706c3a9304930f38ca3561f1a87550ca4b350597bfab953"
 }
