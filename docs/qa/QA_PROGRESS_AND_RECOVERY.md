@@ -1,5 +1,16 @@
 # QA progress and recovery
 
+## Current checkpoint • 007 installed
+
+**NOT READY FOR CLIENT UAT.** Freeze pending. [Operator confirmation](evidence/hosted/QA2b72a091c621-operator.json) reports 10/10 hosted read-only checks passed at 0d0a88153dd9a6640b5d0b83eb4498af21c2ace3, seven matching migrations, successful 007 dry run and execution, guard installed and all three exception counts zero. The only attached ZIP available for inspection was QA50ae9ac5da98. Do not count these overlapping runs as 24 distinct acceptance cases. No additional migration is needed. Do not repeat the full workflow.
+
+[Targeted SQL verification](../../scripts/staging-007-proof.sql) passed on [PostgreSQL 17.12 locally](evidence/finance/limits-007-local.txt). It exercises the actual transact RPC under authenticated database roles and rolls back temporary synthetic entries. Expenses 40.01 against 40, return 5.01 against 5 and expense 0.01 against zero failed with P1001. A two-line 100.01 conversion against 100 failed with P1002. Approval remained intact and the exact order converted. Partial release 40 against 90, expense 35 and return 5 closed correctly. Partial collection 40 plus 60 settled 100 after 60.01 was refused. Access segregation, stored attribution, return, resubmission, rejection and absence of persistent test rows were checked. A missing-trigger control in a disposable local cluster failed as expected. [Restored identity links, ledger and private fixture byte checks](evidence/recovery/fixture-restore.txt) passed. These are isolated results.
+
+Use [one private operator session](MAC_HOSTED_QA.md) to verify hosted guard behavior, remaining Auth and API evidence and final visual acceptance. The changes since 0d0a881 are tests, SQL verification and internal documentation only. Preserve existing UI and six-role evidence. Check GitHub Vercel status against current feature HEAD and confirm the alias before sign-in. Do not freeze until hosted enforcement and remaining critical access evidence are accepted. Managed recovery, provider delivery and production sign-offs remain separate.
+
+## Superseded release checkpoints
+
+
 ## Current decision • 23 December 2026
 
 **NOT READY FOR CLIENT UAT.** No design freeze. The application at `8f5e4c28881dc6a69b3f1563cdcc824e48c21596` passed local regressions. GitHub reported [Vercel success for 682fa48](https://vercel.com/gengineerings-projects/fwdp-crymton-operations/7TBgfGKRGQZ28G3eeH3x9NKmEBaa). This report is a documentation successor. Verify the actual latest feature SHA against the alias before sign-in. Do not use the historical SHA for a new report.
@@ -114,3 +125,7 @@ Operator confirmed QA2b72a091c621 at 0d0a881 (10/10 read-only), seven matching m
 ### Enforcement and recovery verified locally
 
 Ran scripts/staging-007-proof.sql with authenticated database roles inside a disposable PostgreSQL 17.12 cluster. Exact-limit success, one-cent overages, no partial conversion, stored attribution, submitted returns, resubmission, rejection and settlement passed. The isolated negative control detected a missing guard and both concurrency races passed. All 14 database subtests plus parent passed, including restored identity links, sidecar fixture byte hashes and restored owner versus Purchasing access. Targeted ESLint clean. No application or migration files changed. Hosted proof still requires authorized SQL Editor.
+
+### Operator handoff • proof commit 3a346b8
+
+Updated gate and defect sheets without replacing historical results. Both archives, evidence paths and 14 formula references checked. No pending 007 installation. Prior Vercel deployment B32NJJCA3yrmAqFzzSBeSpf6B1eq succeeded. Follow MAC_HOSTED_QA.md once, recording the new deployment SHA and explicit PASS row or failure phase. Confirm authenticated API denials and remaining session checks before signing off. No new application revision, migration or full-run replay required. Track this evidence-only successor via GitHub commit status.

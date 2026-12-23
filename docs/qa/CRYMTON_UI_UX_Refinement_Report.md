@@ -1,5 +1,7 @@
 # CRYMTON • Internal interface review
 
+The operator confirmed the 10-stage hosted regression at 0d0a881. Application source remains unchanged. Preserve the existing screenshots and automated accessibility evidence. Final manual review and hosted financial enforcement remain pending.
+
 Application 8f5e4c2 compared with 50f33ca. Design freeze pending authenticated Preview regression. The [isolated test](../../tests/live.spec.ts) used the actual Next application, local protocols, Chromium and fictional data. Server latency was introduced only for the loading capture. Screenshots show different workflow instants and generated fixture IDs. These are qualitative comparisons, not pixel equality tests.
 
 | Employee task | Change | Before | After |

@@ -1,38 +1,32 @@
-# Internal Mac follow-up • protected Preview
+# One private development session after 007
 
-Start with [the read-only regression](MAC_PLAYWRIGHT.md). Never disable Vercel protection. Use controlled employee sessions only. Leave business email disabled. Use the current feature deployment, never main.
-
-## Development finance validation
-
-The hosted run predates the two new database guards. **Hold actual application of 007 for separate approval.** The account owner can run these read-only checks from the clean clone. Sign in through the CLI privately. Never put tokens or database passwords in shell arguments.
+No new migration, invitation, full regression, financial replay or business email is required. Preserve the original QA accounts and records. Use a clean existing clone.
 
 ```sh
-export PGSSLMODE=require
-unset SUPABASE_YES
-npx --yes supabase@3.7.0 login
-npx --yes supabase@3.7.0 migration list --remote=gfxnotuborjctcgrbiua
-npx --yes supabase@3.7.0 db push --remote=gfxnotuborjctcgrbiua --dry-run --skip-vault
-pbcopy < scripts/staging-finance-check.sql
+(
+  set -eu
+  cd "$(git rev-parse --show-toplevel)"
+  test -z "$(git status --porcelain)"
+  branch=feature/crymton-production-v1
+  git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+  git switch "$branch"
+  git merge --ff-only "origin/$branch"
+  test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$branch")"
+  git diff --exit-code 0d0a881 HEAD -- app components lib public supabase proxy.ts next.config.ts package.json package-lock.json
+  git rev-parse HEAD
+  pbcopy < scripts/staging-007-proof.sql
+)
 ```
 
-In the SQL Editor of fwdp-crymton-operations-dev only, paste and run that SELECT. Before approval expect guard_installed false and three zero counts, six matching versions 202612010001–006 and only 202612010007_financial_limits.sql pending. No roles, seeds or Vault changes. Stop on any exception or unexpected result. Preserve all historical rows. Return the counts and version list without connection details.
+## Browser windows
 
-Only after written authorization and an unchanged dry run would the operator use the same CLI push command without the dry-run flag, confirming only that single change. Never use SQL Editor to apply the migration. Afterwards verify seven matching versions, empty dry run, zero rows from scripts/staging-validation.sql, and guard_installed true plus three zero counts from scripts/staging-finance-check.sql.
+1. In Vercel confirm the protected branch alias is Ready at the printed SHA, Preview scope, APP_URL matches the alias, the development project is gfxnotuborjctcgrbiua and EMAIL_MODE is disabled. Keep protection on. In another private window open the Preview, complete team SSO and sign in using only the original disposable QA50ae9ac5da98-Disposable Requesting Personnel account. Record the start time. Leave this session open through the configured access token lifetime, then refresh and confirm normal session renewal or expected policy reauthentication. No TTL or MFA settings changes.
+2. In the Supabase dashboard select **fwdp-crymton-operations-dev** and verify the reference again. Use an authorized SQL Editor session. Confirm no external write hooks or live mail integrations will fire. Paste the entire copied file into one new query. Inspect it and run once as the database operator. No Terminal response is needed. The file performs temporary writes under four simulated authenticated roles on the synthetic Orchid project, using new references. The inner transaction is deliberately unwound, and the outer transaction ends with ROLLBACK. Sequence numbers may advance. No profiles or original documents are edited. Do not run fragments. A short lock timeout protects other users. Stop on an unexpected target, missing controlled profiles, hooks or errors.
+3. Save the sanitized PASS row or QA007 PASS notice. If your SQL Editor suppresses intermediate results, use a single authorized psql session with the whole file via `\i scripts/staging-007-proof.sql` from the repository root and ON_ERROR_STOP enabled. A generic success without a PASS result is insufficient. On failure roll back any open transaction and report only the phase and SQLSTATE. Do not remove guards, change policies or repair data to force a pass.
+4. Use the same operator window to review existing authenticated Data API access logs for the controlled run and confirm audit attribution and reminder scheduling. The SQL check validates database role enforcement, not HTTP bearer handling. Use an approved authenticated staging API harness if available to check denied financial reads, direct writes and disallowed RPCs as Purchasing. Report only status and allowed/denied outcomes. Keep any unobserved checks pending.
+5. Check the original disposable profile in a separate private Chrome window for old password refusal following recovery, consumed and expired code refusal, successful current sign-in and logout. Use only controlled historical test codes where available. Never paste credentials or codes in Terminal, SQL, logs or chat. If an expired or consumed code is unavailable, flag it rather than treating a random invalid code as equivalent. Record MFA behavior only if enabled. Check Menu focus, visible feedback and keyboard access. In an authorized Accounting window review the original Orchid print preview for PHP 200,000 costs, 150,000 profit and 95,000 receivable. Cancel printing and sign out of all windows.
+6. Return the PASS row or redacted failure phase, UTC and brief manual outcomes. Attach only the original inspected QA2b72a091c621 evidence.zip if available. Do not repeat the ten checks just to recreate a missing ZIP.
 
-### After guard verification only
-
-Use new references from `printf 'QA-Limits-%s\n' "$(date -u +%Y%m%d%H%M%S)"` with distinct suffixes. Create a separate fictional project with its own customer via Administrator and assign the existing controlled Project, Purchasing, Accounting and Requesting accounts. Do not alter Orchid or Restricted. Use separate private Chrome profiles, one per role. Complete Vercel team login then CRYMTON login. These checks are manual, with no Terminal confirmation.
-
-1. Project Staff submits a two-line request (2 × PHP 25 and 1 × PHP 50). Management approves PHP 100. Purchasing selects that request and a synthetic supplier. Raise the second line to PHP 51 and click Save record once. Expect an approved-limit alert, values retained, no order and the request still Approved on refresh. Correct to 50 and save once. Expect one PHP 100 order and one conversion. A higher amount needs a new approved request.
-2. Requesting Personnel submits PHP 100. Management approves PHP 90. Accounting releases PHP 40. Requesting attempts PHP 41 expense, expects denial, corrects to 35 and saves once. Accounting attempts a return of 6, expects denial, corrects to 5 and saves once. Requester reconciles and Accounting closes. Expect zero unreconciled, 50 unreleased, 35 expense and no duplicate or rejected posting. Check history and admin audit attribution. If any invalid amount succeeds, stop, retain evidence and report. Never retry an ambiguous save before verifying the ledger and reference.
-3. On this separate project, verify Management return for revision, resubmission and rejection. Issue one overdue test invoice with a past start and valid due date. Confirm overdue visibility, a partial payment, rejection above the remaining amount, then exact settlement and zero outstanding. Verify the closed Orchid figures in Accounting and Print preview without sending to a printer.
-4. Record UTC, deployment ID, source SHA, role, action and sanitized expected/actual outcome. Keep these separate from the automated results. No real customers, email delivery, deletions or cleanup.
-
-## Remaining human checks
-
-Use the disposable Requesting Personnel profile only for Auth edge checks. Confirm signed-out protected routes show sign-in, reused and expired codes are refused, old password fails following recovery and the new password works. Use approved Auth inboxes only. Do not change project TTL. Leave the controlled session idle beyond its configured access-token lifetime, refresh and confirm expected refresh or policy-driven reauthentication. Check MFA only if enabled. Sign out and verify a fresh protected request. Do not share codes or session material.
-
-Have the authorized development operator verify authenticated REST visibility and RPC denials with the existing test harness, compare stored audit actor and history and confirm the reminder schedule and absence of live delivery. Verify read-only grant checks in scripts/staging-validation.sql. If the harness is unavailable, record the gap. No service credentials in browsers. Provider delivery and full off-site restore are separate production gates.
 
 ## Historical full-run coverage matrix • do not replay
 
