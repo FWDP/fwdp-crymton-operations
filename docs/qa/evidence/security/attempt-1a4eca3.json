@@ -1,0 +1,11 @@
+{
+  "source": "Operator correction for prior private runner, no raw report imported",
+  "previousPassword": "INCONCLUSIVE",
+  "reason": "Uncertain prior password invalidates the earlier PASS",
+  "consumedCode": "SKIPPED",
+  "expiredCode": "SKIPPED",
+  "currentLogin": "INCOMPLETE",
+  "afterLifetime": "NOT_RUN",
+  "logoutThisAttempt": "NOT_RUN",
+  "followUp": "Current password remembered. Verify first without resetting. Historical activation, recovery and logout evidence retained."
+}

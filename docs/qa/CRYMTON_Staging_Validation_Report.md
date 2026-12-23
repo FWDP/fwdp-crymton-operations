@@ -1,5 +1,8 @@
 # CRYMTON staging validation
 
+**QA-36 remains partial.** [Operator correction](evidence/security/attempt-1a4eca3.json) supersedes the uncertain previous-password PASS. Code tests were skipped and the session check stopped at currentLogin. Use the [current-password-first procedure](MAC_HOSTED_QA.md). A generic refusal requires provider review. Retain all valid earlier evidence.
+
+
 ## Current checkpoint • hosted 007 passed and UI frozen
 
 **NOT READY FOR CLIENT UAT.** The [hosted SQL result](evidence/finance/hosted-007.json) closes D09 and D10. Two screenshots show one PASS row. Three P1001 and two P1002 rejections matched the proof at 9cf39a1. Releases of 15 and 25, closure, conversions of 100 and 89.99, settlement, stored attribution and rollback succeeded. Project and SHA came from the operator. The original inline images could not be copied into the workspace. The exact transcript and SQL digest are archived. No new migration or financial replay is needed.

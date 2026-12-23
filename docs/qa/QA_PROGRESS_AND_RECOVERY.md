@@ -1,5 +1,8 @@
 # QA progress and recovery
 
+**QA-36 remains partial.** [Operator correction](evidence/security/attempt-1a4eca3.json) supersedes the uncertain previous-password PASS. Code tests were skipped and the session check stopped at currentLogin. Use the [current-password-first procedure](MAC_HOSTED_QA.md). A generic refusal requires provider review. Retain all valid earlier evidence.
+
+
 ## Current checkpoint • hosted 007 passed and UI frozen
 
 **NOT READY FOR CLIENT UAT.** The [hosted SQL result](evidence/finance/hosted-007.json) closes D09 and D10. Two screenshots show one PASS row. Three P1001 and two P1002 rejections matched the proof at 9cf39a1. Releases of 15 and 25, closure, conversions of 100 and 89.99, settlement, stored attribution and rollback succeeded. Project and SHA came from the operator. The original inline images could not be copied into the workspace. The exact transcript and SQL digest are archived. No new migration or financial replay is needed.
@@ -153,3 +156,11 @@ Confirmed identical source to isolated 8f5e4c2 and hosted 0d0a881. Verified both
 ### Security automation handoff
 
 New --security mode uses one private foreground context, explicit operator input confirmation and timestamped sanitized JSON. Local rehearsal passed (evidence/security/runner-rehearsal.txt). Workbook integrity, formula references and evidence paths verified. D09 and D10 closed in both workbooks. Application and database sources unchanged. Follow MAC_HOSTED_QA.md only. Do not repeat hosted transaction testing. Check Vercel status for feature HEAD and accept only the private outstanding outcomes before client release.
+
+### Private run correction • 1a4eca3
+
+Operator stopped at currentLogin and subsequently remembered the current password. Withdraw the prior password PASS because its input was uncertain. Both code checks skipped. No continuity conclusion. Preserve the old files separately. The new runner starts with current credentials, uses fresh controlled messages and leaves the password unchanged by default.
+
+### Runner verification • current-password-first flow
+
+Node 22.24.0 passed 5/5 hosted runner unit tests and targeted ESLint. Isolated Chromium rehearsals using local simulated Auth and shortened timing covered the optional change with a pause before saving, and the unchanged default with a stop before expired submission. Resuming reused the second message, repeated only necessary authentication and the live session wait, completed logout and sent no third message. Completed reruns produced no additional requests. These simulations do not demonstrate hosted expiry, token renewal or real password rejection. The workbook preserves all existing cell values except the QA-36 action and adds the attempt correction. No frozen application or schema changes since 9cf39a1. Resume on Mac using MAC_HOSTED_QA.md and return only the sanitized lifecycle report and private review conclusions. QA-36 and direct HTTP evidence remain open.
