@@ -1,0 +1,27 @@
+
+> fwdp-crymton-operations@1.0.0 test:db
+> node --test tests/database.mjs
+
+▶ migrations, RLS and transaction lifecycle
+  ✔ budget review, release, reconciliation and visibility (99.631812ms)
+  ✔ purchasing and single conversion (31.773398ms)
+  ✔ issued invoices and payment caps (35.527692ms)
+  ✔ rename, subcontractor cost limits, billing and partial payment (232.213533ms)
+  ✔ restricted evidence, rejection, inbox and mock outbox idempotency (98.987659ms)
+  ✔ project progress enforces membership, roles, revision checks and audit attribution (31.56579ms)
+  ✔ direct project editor also validates completion and keeps progress history (16.857002ms)
+  ✔ all application tables have RLS, anon has no table or RPC privileges (46.72796ms)
+  ✔ purchasing cannot read or change financial records or grant privileges (35.014699ms)
+  ✔ accounting sees assigned PO summaries without request, supplier or item access (20.843762ms)
+  ✔ unrelated permissive Storage policies cannot widen private evidence access (23.879077ms)
+  ✔ administrator cannot approve own budget or archive linked customer (13.353461ms)
+  ✔ management and project staff cannot promote themselves or post collections (22.669528ms)
+✔ migrations, RLS and transaction lifecycle (3902.117176ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4097.7202

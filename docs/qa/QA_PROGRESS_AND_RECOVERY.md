@@ -1,0 +1,31 @@
+# QA progress and recovery
+
+Branch `feature/crymton-production-v1` in FWDP/fwdp-crymton-operations. The evidence commit adds only docs/qa. Resolve its full hash with `git log -1 --format=%H -- docs/qa/QA_PROGRESS_AND_RECOVERY.md`.
+
+| Checkpoint | Work and evidence |
+|---|---|
+| fa270b5 | Clean starting tree and identical remote feature SHA. Preserved six migrations and prior access controls. |
+| 9379436 | Fixed reporting, numeric cells, dependency choices, detail presentation and quantity precision. Added six-role browser flow, access denials, storage mock, inbox and concurrent payment coverage. Initial Excel text mismatch corrected and retested. |
+| a7acf03 | Added invalid confirmation, missing profile, mobile duplicate feedback, focus, empty state and import cancellation coverage. Final isolated run passed 17 cases. Database runner passed 14 including its parent. PostgreSQL locking passed. Lint, types, builds and default smoke suite passed. |
+| Evidence | Internal reports, screenshots, sanitized logs and workbooks. Six hosted groups remain blocked or deferred. |
+
+## Resume
+
+1. Read the [report](FWDP_Internal_QA_Report.md) and [staging checks](CRYMTON_Staging_Validation_Report.md). Verify branch and tree with the commands below. Preserve uncommitted changes. Use the code SHA above in a separate worktree if a comparison is needed.
+2. Resolve the Preview network and protected-session blocker. Retest hosted flows only with authorized fictional accounts. Record the actual deployment revision. Leave business delivery disabled and do not rerun hosted migrations.
+3. Reproduce locally when a change requires regression. Use Node 24, installed project dependencies, Chromium and free loopback ports 3000 and 55431. Omit QA_EVIDENCE to preserve captured screenshots. The isolated run starts fresh in-memory data. The optional locking check requires PostgreSQL 17 initdb and pg_ctl on PATH and the pg driver on NODE_PATH. It uses a private temporary Unix socket and stops its local cluster on completion.
+4. Update both workbooks and the gate after hosted verification. Keep client materials on hold pending approval. For a regression, compare against fa270b5 and prepare a reviewed feature-branch revert of the affected change. No hosted database rollback is needed for this checkpoint.
+
+```sh
+git status -sb
+git log -3 --oneline
+git ls-remote origin refs/heads/feature/crymton-production-v1
+npm run lint
+npm run typecheck
+npm run test:db
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:isolated
+node tests/concurrency.mjs
+npm run build
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm test
+NODE_USE_ENV_PROXY=1 node scripts/check-supabase.mjs
+```

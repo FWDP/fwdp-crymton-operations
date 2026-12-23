@@ -1,0 +1,10 @@
+PASS Supabase URL present
+PASS Publishable key present
+PASS Auth settings reachable
+PASS Public signup disabled
+PASS Email authentication enabled
+PASS Anonymous sign-in disabled
+PASS profiles — anonymous SELECT denied
+PASS records — anonymous SELECT denied
+PASS project_updates — anonymous SELECT denied
+BLOCKED Vercel Preview - CONNECT proxy HTTP 403 before origin (two attempts)

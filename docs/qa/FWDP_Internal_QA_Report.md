@@ -1,0 +1,49 @@
+# FWDP internal QA | CRYMTON Phase 1
+
+**NOT READY FOR CLIENT UAT.** Hosted user workflows remain unverified. The Cloud network refused the protected preview connection. Anonymous development API checks passed. No hosted writes were attempted.
+
+## Results at a7acf03
+
+The [results workbook](CRYMTON_Phase_1_Test_Results.xlsx) groups 40 checks into 34 passed, 0 failed and 6 blocked. This counts 17 Chromium cases, 13 database subtests, one locking test, one combined build gate and two hosted read-only checks. The [defect register](CRYMTON_Defect_Register.xlsx) tracks five corrected findings and one high-priority environment blocker.
+
+| Execution | Actual result | Evidence |
+|---|---|---|
+| Isolated production build, Chromium | 17 passed, 0 skipped | [Browser log](evidence/browser.txt) |
+| PGlite with six migrations | 13 subtests and parent passed | [Database log](evidence/database.txt) |
+| PostgreSQL 17.12, two sessions | One payment committed, competing excess payment rejected | [Locking result](evidence/concurrency.txt) |
+| Lint, type checking, both builds and default smoke tests | Passed. Default run had 3 passes and 14 fixture-only skips | [Build log](evidence/build.txt) |
+| Development API and Preview | Auth flags and anonymous denials verified. Preview blocked | [Hosted log](evidence/hosted.txt) |
+
+## Fictional project QA-Orchid
+
+Accounting issued PHP 350,000 against the customer order and collected PHP 255,000. Accounting and the parsed Excel invoice agreed on **PHP 95,000 outstanding**. The project contract was PHP 350,000. The report counts ordered or delivered materials, active subcontract commitments and posted employee expenses. These are project-wide totals even when a report filters individual transactions.
+
+| Cost component | PHP |
+|---|---:|
+| Delivered equipment and materials | 120,000 |
+| Subcontract, including a 30,000 personnel allocation | 60,000 |
+| Personnel expenses | 20,000 |
+| **Direct costs** | **200,000** |
+| **Gross project profit before overhead and taxes** | **150,000** |
+
+The PHP 60,000 vendor invoice and PHP 30,000 partial settlement did not increase cost. Management adjusted the PHP 25,000 request to PHP 22,000. Finance released PHP 22,000. The first close failed with PHP 2,000 unaccounted for. Returning it allowed closure with zero outstanding. Neither the release nor the return counted as an additional expense. Project details and numeric Excel cells matched. The metric uses contract value, so it does not measure cash flow or recognized revenue.
+
+## Permissions exercised locally
+
+| Identity | Allowed | Denied or constrained |
+|---|---|---|
+| Administrator | Mock invitation, role change, directory, assignment and access management | Own approval, self-demotion, linked customer archive and audit deletion |
+| Management | Review and approve another user's request, view Accounting | User administration, own role elevation and customer creation |
+| Project Staff | Access after assignment, submit purchase request | Same project before grant and after revocation, Accounting, own role elevation |
+| Purchasing Staff | Supplier, conversion, delivery | Second conversion, hidden invoices, collections, role grants and private receipt |
+| Accounting Staff | Billing, payments, releases, return, reconciliation and Excel | Unbalanced closure, excess collections, supplier and request details |
+| Requesting Personnel | Own budget, receipt, expense, reconciliation and inbox | Other requester's records, approval and supplier orders |
+
+The browser used Next.js server actions, local Auth and Storage protocol doubles and actual migrated SQL policies. The upload test checks invalid signature rejection, permitted download and buyer denial. It does not prove hosted file fidelity. Account activation and recovery exercised code entry, password form, session cookie flags and denial paths. The mock does not persist real passwords or simulate token rotation. Mock outbox selection and deduplication passed. Live business delivery stayed disabled.
+
+## Usability and residual risk
+
+- Chromium verified project page width and loaded images at [390](evidence/project-390.png), [820](evidence/project-820.png) and [1440](evidence/project-1440.png) pixels. Wide tables and mobile navigation scroll horizontally. Mobile keyboard focus, empty search, duplicate feedback, duplicate workbook rows, cancelled import and walkthrough progression were exercised. Full screen-reader, touch, loading-state and cross-browser coverage remains open.
+- Corrected omitted financial totals, invalid parent choices, three-decimal quantity entry, duplicated detail fields and text-formatted fixture amounts. Test the complete selector matrix, printed reports, CSV, deadline filters, full settlement, multiple partial releases, overspending policy, revision after return and every tutorial step before sign-off.
+- A buyer can change quantities during conversion. The scenario changed a PHP 100,125 request into a PHP 120,000 PO. Confirm the permitted variance and reapproval policy with the business owner. No new approval limit was imposed. Confirm invoice caps, overspend treatment and partially funded closure rules against the [decision list](../CLIENT_VALIDATION_ITEMS.md).
+- Hosted identity lifecycle, database permissions, Storage, recovery drill, mail provider failure handling and all critical hosted workflows remain open. See [staging actions](CRYMTON_Staging_Validation_Report.md). No client documentation was generated.
