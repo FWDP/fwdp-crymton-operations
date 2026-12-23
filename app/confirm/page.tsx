@@ -1,6 +1,6 @@
 import { auth } from '@/lib/live/actions'
 import Image from 'next/image'
-import { Pending } from '@/components/live/pending'
+import { Pending, AuthButton } from '@/components/live/pending'
 export default function Confirm() {
   return (
     <main className="live login">
@@ -34,11 +34,10 @@ export default function Confirm() {
           autoComplete="one-time-code"
           inputMode="numeric"
           required
+          placeholder="Confirmation code"
           aria-label="Confirmation code"
         />
-        <button name="op" value="confirm">
-          Continue
-        </button>
+        <AuthButton value="confirm">Continue</AuthButton>
         <Pending />
       </form>
     </main>

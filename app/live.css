@@ -331,3 +331,319 @@
     min-width: 0;
   }
 }
+.live.shell {
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+.live nav details {
+  background: none;
+  border: 0;
+  border-top: 1px solid #294959;
+  padding: 6px 0;
+  margin: 4px 0;
+  border-radius: 0;
+}
+.live summary {
+  cursor: pointer;
+  padding: 5px 0;
+}
+.live nav summary {
+  font-size: 14px;
+  padding: 8px;
+  color: #d4ecf4;
+}
+.live nav details a {
+  padding: 8px 10px 8px 24px;
+  color: #f2f7fa;
+}
+.live nav [aria-current] {
+  background: #155577;
+  font-weight: bold;
+  border-radius: 4px;
+}
+.live .menu {
+  display: none;
+}
+.live aside img {
+  border-radius: 4px;
+}
+.live :focus-visible {
+  outline: 3px solid #007392;
+  outline-offset: 3px;
+}
+.live aside :focus-visible {
+  outline-color: #83d8ff;
+}
+.live button {
+  cursor: pointer;
+  min-height: 40px;
+  text-transform: none;
+}
+.live button::first-letter {
+  text-transform: uppercase;
+}
+.live button:disabled {
+  cursor: wait;
+  background: #e5f3ff;
+  color: #104775;
+  opacity: 1;
+}
+.live button.secondary,
+.live [value='reset'],
+.live [data-operation='review'] button,
+.live [data-operation='return'] button,
+.live header button {
+  background: white;
+  color: #16435b;
+  border: 1px solid #7c95a2;
+}
+.live button.danger {
+  background: #a51c23;
+}
+.live [data-operation='approve'] button {
+  background: #076344;
+}
+.live [role='status'] {
+  color: #075685;
+}
+.live .good,
+.live [role='status'].good {
+  color: #115c3c;
+  background: #e0f6e9;
+}
+.live .warn {
+  color: #774300;
+  background: #fff1d3;
+}
+.live .quiet {
+  color: #254b66;
+  background: #e9f0f5;
+}
+.live .bad,
+.live [role='alert'] {
+  background: #fff0ee;
+  color: #9a231a;
+}
+.live [role='alert'],
+.live.login p.good {
+  padding: 10px 14px;
+  border-left: 3px solid;
+  flex-basis: 100%;
+}
+.live .toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  z-index: 5;
+  right: 16px;
+  bottom: 16px;
+  max-width: calc(100vw - 32px);
+  padding: 6px 8px 6px 14px;
+  border: 1px solid #75b89a;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px #1027341f;
+  font-weight: 600;
+}
+.live .toast button {
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+}
+.live .processing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.live .processing:before {
+  content: '';
+  border: 2px solid;
+  border-right-color: transparent;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live .processing:before {
+    animation: turn 1s linear infinite;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.live .badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin: 2px 0;
+  white-space: normal;
+}
+.live .scope {
+  color: #405465;
+}
+.live .metrics section {
+  border-top-color: #087491;
+}
+.live .metrics h2 {
+  margin: 7px 0;
+}
+.live .metrics a,
+.live td:first-child a {
+  font-weight: 600;
+}
+.live .metrics p {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.live dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 16px;
+}
+.live dd {
+  margin-top: 4px;
+  font-weight: 600;
+}
+.live .summary-line {
+  grid-column: 1/-1;
+  background: #edf5f9;
+  padding: 12px 16px;
+  line-height: 2;
+  font-variant-numeric: tabular-nums;
+  border-left: 3px solid #087491;
+}
+.live section form {
+  border: none;
+  padding: 4px 0;
+  margin: 6px 10px 6px 0;
+  max-width: 100%;
+}
+.live section details p {
+  border-top: 1px solid #e1e9ed;
+  padding: 8px 0;
+}
+.live label {
+  min-width: 0;
+  max-width: 100%;
+}
+.live form:not([action]) label {
+  flex: 1 1 185px;
+}
+.live input::placeholder {
+  color: #586977;
+}
+.live input:required,
+.live select:required {
+  border-left: 3px solid #097290 !important;
+}
+.live fieldset {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.live fieldset div {
+  margin: 10px 0;
+}
+.live [data-operation='create']:before,
+.live [data-operation='edit']:before {
+  content: 'Fields with a blue bar are required.';
+  flex-basis: 100%;
+  color: #405465;
+}
+.live.login form {
+  border-radius: 10px;
+  box-shadow: 0 8px 30px #122d4210;
+}
+.live.login img {
+  margin: auto;
+}
+.live.login h1 {
+  margin: 4px 0;
+  font-size: 22px;
+}
+.live.login [role='status']:empty {
+  display: none;
+}
+@media screen and (max-width: 900px) {
+  .live.shell {
+    display: block;
+  }
+  .live aside {
+    position: static;
+    height: auto;
+    padding: 10px 16px;
+  }
+  .live aside img {
+    display: inline-block;
+    width: 136px;
+    margin: 0;
+  }
+  .live .menu {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .live nav {
+    display: none;
+    white-space: normal;
+  }
+  .live nav.expanded {
+    display: block;
+    clear: both;
+  }
+  .live aside small {
+    display: none;
+  }
+  .live aside:has(.expanded) small {
+    display: block;
+  }
+  .live .worklist a {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+@media (max-width: 560px) {
+  .live header div {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .live .tools label {
+    flex: 1 1 120px;
+  }
+  .live form label:not(:has([type='checkbox'])) {
+    flex-basis: 100%;
+  }
+  .live input:not([type='checkbox']),
+  .live select {
+    width: 100%;
+  }
+  .live dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .live h1 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  .live .scroll table td:first-child,
+  .live .scroll table th:first-child {
+    max-width: 116px;
+    min-width: 104px;
+  }
+}
+@media print {
+  .live .toast,
+  .live .menu {
+    display: none;
+  }
+  .live td.money,
+  .live th.money {
+    white-space: normal;
+  }
+  .live .badge {
+    font-size: inherit;
+    padding: 0;
+  }
+}

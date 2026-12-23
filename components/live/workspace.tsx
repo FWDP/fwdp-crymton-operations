@@ -6,8 +6,30 @@ import { ImportProjects } from './import'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
-import { LockKeyhole } from 'lucide-react'
-import { phaseFutureUpgrades } from '@/lib/edition'
+import { Menu } from 'lucide-react'
+import { Feedback, Badge } from './feedback'
+import { AuthButton } from './pending'
+const groups: Record<string, string[]> = {
+  'Project management': ['projects', 'clients'],
+  Procurement: ['suppliers', 'purchase-requests', 'purchase-orders'],
+  Subcontracting: [
+    'subcontractors',
+    'assignments',
+    'personnel-allocations',
+    'subcontractor-billing',
+    'subcontractor-payments',
+  ],
+  'Billing & collections': ['customer-orders', 'billing', 'collections'],
+  'Budget & expenses': ['budgets', 'releases', 'expenses', 'returns'],
+  'Finance & reports': ['accounting', 'reports'],
+  'Support & access': [
+    'notifications',
+    'help',
+    'users',
+    'settings',
+    'password',
+  ],
+}
 import { auth } from '@/lib/live/actions'
 import {
   modules,
@@ -43,6 +65,7 @@ export function Live({
     ...(admin ? ['users', 'settings'] : []),
     'password',
   ]
+  const [menu, setMenu] = useState(false)
   const [query, search] = useState(''),
     [from, start] = useState(''),
     [to, end] = useState(''),
@@ -224,7 +247,7 @@ export function Live({
       Personnel:
         r.contact ||
         d.profiles.find((p) => p.id === r.owner_id)?.name ||
-        r.owner_id,
+        'Workspace member',
       Notes: r.notes || '',
       Category: d.categories.find((c) => c.id === r.category)?.name || '',
       Service: d.categories.find((c) => c.id === r.service)?.name || '',
@@ -318,8 +341,12 @@ export function Live({
         )
   ).filter(matches)
   const link = (r: Row) => (
-    <a href={'/' + r.kind + '/' + r.id}>
-      {r.reference} · {r.name}
+    <a
+      aria-label={r.reference + ' · ' + r.name}
+      href={'/' + r.kind + '/' + r.id}
+    >
+      {r.reference}
+      {r.reference !== r.name && ' · ' + r.name}
     </a>
   )
   async function download(asCsv: boolean) {
@@ -346,7 +373,11 @@ export function Live({
           </label>
         )}
         {['approve', 'reject', 'return', 'review'].includes(op) && (
-          <input name="comment" placeholder="Review notes" />
+          <input
+            aria-label="Review notes"
+            name="comment"
+            placeholder="Review notes"
+          />
         )}
       </Form>
     )
@@ -356,7 +387,12 @@ export function Live({
           (can(createRight[page]) ||
             (page === 'projects' && can('edit_project'))) &&
           (!request || own || admin) && (
-            <button onClick={() => edit(!editing)}>Edit</button>
+            <button
+              className={editing ? 'secondary' : ''}
+              onClick={() => edit(!editing)}
+            >
+              Edit
+            </button>
           )}
         {admin &&
           ((bill(r) && r.status === 'Issued' && balance(r) === r.amount) ||
@@ -372,7 +408,12 @@ export function Live({
               >
                 <label>
                   Reason
-                  <input name="comment" required minLength={5} />
+                  <input
+                    aria-label="Review notes"
+                    name="comment"
+                    required
+                    minLength={5}
+                  />
                 </label>
               </Form>
             </details>
@@ -422,6 +463,13 @@ export function Live({
       </>
     )
   }
+  const unread = d.messages.filter((m) => !m.seen).length
+  const entry = (k: string) => (
+    <a key={k} aria-current={page === k ? 'page' : undefined} href={'/' + k}>
+      {labels[k]}
+      {k === 'notifications' && unread > 0 ? ' (' + unread + ')' : ''}
+    </a>
+  )
   const logo = (
     <Image
       src="/crymton.png"
@@ -433,309 +481,385 @@ export function Live({
   )
   return (
     <div className="live shell">
-      <aside>
-        {logo}
-        <nav>
-          {nav.map((k) => (
-            <a
-              aria-current={page === k ? 'page' : undefined}
-              key={k}
-              href={'/' + k}
-            >
-              {labels[k]}{' '}
-              {k === 'notifications' &&
-                d.messages.filter((m) => !m.seen).length}
-            </a>
-          ))}
-          <small>Future upgrades</small>
-          {phaseFutureUpgrades.map(([k, title]) => (
-            <span key={k}>
-              <LockKeyhole size={12} />
-              {title}
-            </span>
-          ))}
-        </nav>
-        <small>Powered by FWDP</small>
-      </aside>
-      <main>
-        <header>
+      <Feedback>
+        <aside>
           {logo}
-          <div>
-            {d.org?.name}
-            <br />
-            {d.me.name} · {d.me.role}
-          </div>
-          <form action={auth}>
-            <button name="op" value="logout">
-              Sign out
-            </button>
-          </form>
-        </header>
-        <h1>
-          <a href={'/' + page}>{labels[page]}</a>
-          {row && ' / ' + row.reference}
-        </h1>
-        {['settings', 'users'].includes(page) ? (
-          <Admin d={d} page={page} />
-        ) : page === 'help' ? (
-          <>
-            <p>
-              Sign in with your invited email and password. Use Change password
-              after accepting an invitation. Opening a record is read-only until
-              you choose an action.
-            </p>
-            <Guide pages={nav} can={can} />
-            {available.map((k) => (
-              <details key={k}>
-                <summary>{labels[k]}</summary>
-                <p>
-                  Open <a href={'/' + k}>{labels[k]}</a>. Search by reference,
-                  company, project or status. Select a reference for history and
-                  related records.{' '}
-                  {can(createRight[k])
-                    ? 'Choose New record to open the form. Leave without saving to practice.'
-                    : ''}
-                </p>
-                {['budgets', 'purchase-requests'].includes(k) && (
+          <button
+            className="menu"
+            aria-controls="modules"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            <Menu size={18} /> Menu
+          </button>
+          <nav
+            id="modules"
+            aria-label="Workspace"
+            className={menu ? 'expanded' : ''}
+          >
+            {entry('dashboard')}
+            {Object.entries(groups).map(([name, keys]) => {
+              const visible = keys.filter((k) => nav.includes(k))
+              return visible.length ? (
+                <details
+                  key={name}
+                  open={
+                    visible.includes(page) ||
+                    keys.includes('projects') ||
+                    keys.includes('reports') ||
+                    visible.length === 1
+                  }
+                >
+                  <summary>{name}</summary>
+                  {visible.map(entry)}
+                </details>
+              ) : null
+            })}
+          </nav>
+          <small>Powered by FWDP</small>
+        </aside>
+        <main>
+          <header>
+            <div>
+              {d.org?.name}
+              <br />
+              {d.me.name} · {d.me.role}
+            </div>
+            <form action={auth}>
+              <AuthButton value="logout">Sign out</AuthButton>
+            </form>
+          </header>
+          <h1>
+            <a href={'/' + page}>{labels[page]}</a>
+            {row && ' / ' + row.reference}
+          </h1>
+          {['settings', 'users'].includes(page) ? (
+            <Admin d={d} page={page} />
+          ) : page === 'help' ? (
+            <>
+              <p>
+                Sign in with your invited email and password. Use Change
+                password after accepting an invitation. Opening a record is
+                read-only until you choose an action.
+              </p>
+              <Guide pages={nav} can={can} />
+              {available.map((k) => (
+                <details key={k}>
+                  <summary>{labels[k]}</summary>
                   <p>
-                    The requester saves a draft and selects Submit. A different
-                    authorized reviewer can review, approve, reject or return
-                    it.{' '}
-                    {k === 'budgets'
-                      ? 'Finance records releases separately. Enter expenses against released funds, then reconcile. Finance can close when expenses plus returns equal releases.'
-                      : 'An approved request can be converted once to a supplier PO.'}
+                    Open <a href={'/' + k}>{labels[k]}</a>. Search by reference,
+                    company, project or status. Select a reference for history
+                    and related records.{' '}
+                    {can(createRight[k])
+                      ? 'Choose New record to open the form. Leave without saving to practice.'
+                      : ''}
                   </p>
-                )}
-                {['billing', 'subcontractor-billing'].includes(k) && (
-                  <p>
-                    Check the draft before Issue. Record each payment separately
-                    against the issued reference.
-                  </p>
-                )}
-              </details>
-            ))}
-            <p>
-              Use <Link href="/reports">Reports</Link> to filter by date and
-              module.{' '}
-              {can('export') && 'Export the filtered rows using Excel or CSV.'}
-            </p>
-          </>
-        ) : page === 'notifications' ? (
-          <>
-            <Form op="preference" label="Save preference">
-              <label>
-                <input
-                  type="checkbox"
-                  defaultChecked={d.me.email_enabled}
-                  name="enabled"
-                />{' '}
-                Operational email
-              </label>
-            </Form>
-            <Form op="read" label="Mark all as read" />
-            {d.messages.length === 0 && <p>No notifications yet.</p>}
-            {d.messages.map((m) => (
-              <section key={m.id}>
-                {find(m.document) && link(find(m.document)!)} · {m.event}
-                {!m.seen && (
-                  <Form op="read" id={String(m.id)} label="Mark read" />
-                )}
-              </section>
-            ))}
-          </>
-        ) : (
-          <>
-            {row ? (
-              <section>
-                <h2>{row.name}</h2>
-                <dl>
-                  {Object.entries(report(row)).map(
-                    ([k, v]) =>
-                      v !== '' &&
-                      !k.endsWith('(PHP)') && (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{k === 'PHP' ? peso(Number(v)) : v}</dd>
-                        </div>
-                      ),
-                  )}
-                </dl>
-                {d.items
-                  .filter((i) => i.document === id)
-                  .map((i, n) => (
-                    <p key={n}>
-                      {i.description} · {i.quantity} {i.unit} × {peso(i.price)}
+                  {['budgets', 'purchase-requests'].includes(k) && (
+                    <p>
+                      The requester saves a draft and selects Submit. A
+                      different authorized reviewer can review, approve, reject
+                      or return it.{' '}
+                      {k === 'budgets'
+                        ? 'Finance records releases separately. Enter expenses against released funds, then reconcile. Finance can close when expenses plus returns equal releases.'
+                        : 'An approved request can be converted once to a supplier PO.'}
                     </p>
-                  ))}
-                {!row.archived && actions(row)}
-                {page === 'projects' &&
-                  !row.archived &&
-                  !row.completed &&
-                  can('edit_project') && (
-                    <Progress key={row.revision} row={row} />
                   )}
-                {['budgets', 'expenses'].includes(row.kind) && (
-                  <Evidence d={d} row={row} />
-                )}
-                <details>
-                  <summary>Activity history</summary>
-                  {d.history
-                    .filter((h) => h.document === id)
-                    .map((h, i) => (
-                      <p key={i}>
-                        {new Date(h.occurred).toLocaleString('en-PH', {
-                          timeZone: 'Asia/Manila',
-                        })}{' '}
-                        · {h.status} ·{' '}
-                        {d.profiles.find((p) => p.id === h.actor)?.name ||
-                          h.actor}{' '}
-                        {h.amount && peso(h.amount)} {h.notes}
+                  {['billing', 'subcontractor-billing'].includes(k) && (
+                    <p>
+                      Check the draft before Issue. Record each payment
+                      separately against the issued reference.
+                    </p>
+                  )}
+                </details>
+              ))}
+              <p>
+                Use <Link href="/reports">Reports</Link> to filter by date and
+                module.{' '}
+                {can('export') &&
+                  'Export the filtered rows using Excel or CSV.'}
+              </p>
+            </>
+          ) : page === 'notifications' ? (
+            <>
+              <Form op="preference" label="Save preference">
+                <label>
+                  <input
+                    type="checkbox"
+                    defaultChecked={d.me.email_enabled}
+                    name="enabled"
+                  />{' '}
+                  Operational email
+                </label>
+              </Form>
+              <Form op="read" label="Mark all as read" />
+              {d.messages.length === 0 && <p>No notifications yet.</p>}
+              {d.messages.map((m) => (
+                <section key={m.id}>
+                  {find(m.document) && link(find(m.document)!)} · {m.event}
+                  {!m.seen && (
+                    <Form op="read" id={String(m.id)} label="Mark read" />
+                  )}
+                </section>
+              ))}
+            </>
+          ) : (
+            <>
+              {row ? (
+                <section>
+                  <h2>
+                    {row.name === row.reference ? 'Record overview' : row.name}
+                  </h2>
+                  <dl>
+                    {Object.entries(report(row)).map(
+                      ([k, v]) =>
+                        v !== '' &&
+                        !(k === 'Name' && v === row.reference) &&
+                        !(k === 'Description' && v === report(row).Details) &&
+                        !k.endsWith('(PHP)') && (
+                          <div
+                            key={k}
+                            className={k === 'Details' ? 'summary-line' : ''}
+                          >
+                            <dt>{k}</dt>
+                            <dd>
+                              {k === 'Status' ? (
+                                <Badge text={String(v)} />
+                              ) : k === 'PHP' ? (
+                                peso(Number(v))
+                              ) : (
+                                v
+                              )}
+                            </dd>
+                          </div>
+                        ),
+                    )}
+                  </dl>
+                  {d.items
+                    .filter((i) => i.document === id)
+                    .map((i, n) => (
+                      <p key={n}>
+                        {i.description} · {i.quantity} {i.unit} ×{' '}
+                        {peso(i.price)}
                       </p>
                     ))}
-                </details>
-              </section>
-            ) : (
-              can(createRight[page]) && (
-                <button onClick={() => edit(!editing)}>
-                  {editing ? 'Cancel' : 'New record'}
-                </button>
-              )
-            )}
-            {admin && page === 'projects' && !row && <ImportProjects d={d} />}
-            {editing && (
-              <Editor k={page} row={row} d={d} done={() => edit(false)} />
-            )}
-            {row && <h2>Related records</h2>}
-            <div className="tools">
-              <input
-                type="search"
-                placeholder="Search records or status"
-                aria-label="Search"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
+                  {!row.archived && actions(row)}
+                  {page === 'projects' &&
+                    !row.archived &&
+                    !row.completed &&
+                    can('edit_project') && (
+                      <Progress key={row.revision} row={row} />
+                    )}
+                  {['budgets', 'expenses'].includes(row.kind) && (
+                    <Evidence d={d} row={row} />
+                  )}
+                  <details>
+                    <summary>Activity history</summary>
+                    {d.history
+                      .filter((h) => h.document === id)
+                      .map((h, i) => (
+                        <p key={i}>
+                          {new Date(h.occurred).toLocaleString('en-PH', {
+                            timeZone: 'Asia/Manila',
+                          })}{' '}
+                          · <Badge text={h.status} /> ·{' '}
+                          {d.profiles.find((p) => p.id === h.actor)?.name ||
+                            'Workspace member'}{' '}
+                          {h.amount && peso(h.amount)} {h.notes}
+                        </p>
+                      ))}
+                  </details>
+                </section>
+              ) : (
+                can(createRight[page]) && (
+                  <button
+                    className={editing ? 'secondary' : ''}
+                    onClick={() => edit(!editing)}
+                  >
+                    {editing ? 'Cancel' : 'New record'}
+                  </button>
+                )
+              )}
+              {admin && page === 'projects' && !row && <ImportProjects d={d} />}
+              {editing && (
+                <Editor k={page} row={row} d={d} done={() => edit(false)} />
+              )}
+              {row && <h2>Related records</h2>}
               {dashboard && (
-                <select
-                  aria-label="Module"
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  <option value="">All modules</option>
-                  {available.map((k) => (
-                    <option key={k} value={k}>
-                      {labels[k]}
-                    </option>
-                  ))}
-                </select>
+                <p className="scope">
+                  Accessible projects · Filter by record date and module.
+                  Project balances include all linked activity.{' '}
+                  {page === 'dashboard' && (
+                    <a href="/notifications">{unread} unread notifications</a>
+                  )}
+                </p>
               )}
-              <label>
-                From
-                <input type="date" onChange={(e) => start(e.target.value)} />
-              </label>
-              <label>
-                To
-                <input type="date" onChange={(e) => end(e.target.value)} />
-              </label>
-              {can('export') && rows.length > 0 && (
-                <>
-                  <button onClick={() => download(false)}>Excel</button>
-                  <button onClick={() => download(true)}>CSV</button>
-                  <button onClick={() => window.print()}>Print</button>
-                </>
+              {from && to && from > to && (
+                <p role="alert">
+                  Choose an end date on or after the start date.
+                </p>
               )}
-            </div>
-            {['dashboard', 'accounting'].includes(page) && (
-              <Tasks rows={rows} me={d.me} can={can} status={status} />
-            )}
-            {dashboard && (
-              <div className="metrics">
-                {available.map((k) => {
-                  const group = rows.filter((r) => r.kind === k)
-                  if (!group.length) return null
-                  const amounts = group.filter(
-                    (r) => !['Draft', 'Voided'].includes(r.status),
-                  )
-                  return (
-                    <section key={k}>
-                      <a href={'/' + k}>{labels[k]}</a>
-                      <h2>
-                        {group.length}{' '}
-                        {group.some((r) => r.amount) &&
-                          ' · ' + peso(sum(amounts))}
-                      </h2>
-                      {[...new Set(group.map(status))].map((s) => (
-                        <span key={s}>
-                          {s} {group.filter((r) => status(r) === s).length}{' '}
-                        </span>
-                      ))}
-                      {k === 'budgets' && (
-                        <p>
-                          Awaiting release{' '}
-                          {peso(
-                            group
-                              .filter((r) =>
-                                ['Approved', 'Funds Released'].includes(
-                                  r.status,
-                                ),
-                              )
-                              .reduce(
-                                (n, r) => n + r.approved - value(r, 'releases'),
-                                0,
-                              ),
-                          )}
-                        </p>
-                      )}
-                      {bill(group[0]) && (
-                        <p>
-                          Outstanding{' '}
-                          {peso(amounts.reduce((n, r) => n + balance(r), 0))}
-                        </p>
-                      )}
-                    </section>
-                  )
-                })}
+              <div className="tools">
+                <input
+                  type="search"
+                  placeholder="Search records or status"
+                  aria-label="Search"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+                {dashboard && (
+                  <select
+                    aria-label="Module"
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value="">All modules</option>
+                    {available.map((k) => (
+                      <option key={k} value={k}>
+                        {labels[k]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <label>
+                  From
+                  <input type="date" onChange={(e) => start(e.target.value)} />
+                </label>
+                <label>
+                  To
+                  <input type="date" onChange={(e) => end(e.target.value)} />
+                </label>
+                {can('export') && rows.length > 0 && (
+                  <>
+                    <button onClick={() => download(false)}>Excel</button>
+                    <button onClick={() => download(true)}>CSV</button>
+                    <button onClick={() => window.print()}>Print</button>
+                  </>
+                )}
               </div>
-            )}
-            {!rows.length ? (
-              <section>No matching records.</section>
-            ) : (
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      {Object.keys(columns(rows[0])).map((k) => (
-                        <th
-                          key={k}
-                          className={k === 'PHP' ? 'money' : undefined}
-                        >
-                          {k}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.id}>
-                        {Object.entries(columns(r)).map(([k, v]) => (
-                          <td
+              {['dashboard', 'accounting'].includes(page) && (
+                <Tasks rows={rows} me={d.me} can={can} status={status} />
+              )}
+              {dashboard && (
+                <div className="metrics">
+                  {available.map((k) => {
+                    const group = rows.filter((r) => r.kind === k)
+                    if (!group.length) return null
+                    const amounts = group.filter(
+                      (r) => !['Draft', 'Voided'].includes(r.status),
+                    )
+                    return (
+                      <section key={k}>
+                        <a href={'/' + k}>{labels[k]}</a>
+                        <h2>
+                          {group.length}{' '}
+                          {group.some((r) => r.amount) &&
+                            ' · ' + peso(sum(amounts))}
+                        </h2>
+                        {[...new Set(group.map(status))].map((s) => (
+                          <span key={s}>
+                            <Badge text={s} />{' '}
+                            {group.filter((r) => status(r) === s).length}{' '}
+                          </span>
+                        ))}
+                        {k === 'projects' &&
+                          group.every((r) => financials(r)) && (
+                            <p>
+                              Direct costs{' '}
+                              {peso(
+                                group.reduce(
+                                  (n, r) => n + financials(r)!.costs,
+                                  0,
+                                ),
+                              )}
+                              <br />
+                              Gross profit before overhead and taxes{' '}
+                              {peso(
+                                group.reduce(
+                                  (n, r) => n + financials(r)!.profit,
+                                  0,
+                                ),
+                              )}
+                            </p>
+                          )}
+                        {k === 'budgets' && (
+                          <p>
+                            Awaiting release{' '}
+                            {peso(
+                              group
+                                .filter((r) =>
+                                  ['Approved', 'Funds Released'].includes(
+                                    r.status,
+                                  ),
+                                )
+                                .reduce(
+                                  (n, r) =>
+                                    n + r.approved - value(r, 'releases'),
+                                  0,
+                                ),
+                            )}
+                          </p>
+                        )}
+                        {bill(group[0]) && (
+                          <p>
+                            Outstanding{' '}
+                            {peso(amounts.reduce((n, r) => n + balance(r), 0))}
+                          </p>
+                        )}
+                      </section>
+                    )
+                  })}
+                </div>
+              )}
+              {!rows.length ? (
+                <section>No matching records.</section>
+              ) : (
+                <div
+                  className="scroll"
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Records"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        {Object.keys(columns(rows[0])).map((k) => (
+                          <th
                             key={k}
                             className={k === 'PHP' ? 'money' : undefined}
                           >
-                            {k === 'Reference'
-                              ? link(r)
-                              : k === 'PHP' && r.amount
-                                ? peso(r.amount)
-                                : v}
-                          </td>
+                            {k}
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
-      </main>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id}>
+                          {Object.entries(columns(r)).map(([k, v]) => (
+                            <td
+                              key={k}
+                              className={k === 'PHP' ? 'money' : undefined}
+                            >
+                              {k === 'Status' ? (
+                                <Badge text={String(v)} />
+                              ) : k === 'Reference' ? (
+                                link(r)
+                              ) : k === 'PHP' && r.amount ? (
+                                peso(r.amount)
+                              ) : (
+                                v
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+      </Feedback>
     </div>
   )
 }

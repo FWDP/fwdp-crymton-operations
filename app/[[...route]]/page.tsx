@@ -1,4 +1,4 @@
-import { Pending } from '@/components/live/pending'
+import { Pending, AuthButton } from '@/components/live/pending'
 import Link from 'next/link'
 import Demo from '@/components/demo-page'
 import { notFound } from 'next/navigation'
@@ -50,7 +50,10 @@ export default async function Page({
           />
           <h1>Operations workspace</h1>
           {notice && (
-            <p role="status">
+            <p
+              role={notice === 'sent' ? 'status' : 'alert'}
+              className={notice === 'sent' ? 'good' : ''}
+            >
               {notice === 'sent'
                 ? 'If this account is eligible, check your email for a recovery code.'
                 : notice === 'recovery'
@@ -66,9 +69,7 @@ export default async function Page({
           ) : user && !profile ? (
             <>
               <p>No active workspace access.</p>
-              <button name="op" value="logout">
-                Sign out
-              </button>
+              <AuthButton value="logout">Sign out</AuthButton>
             </>
           ) : user ? (
             <>
@@ -82,9 +83,7 @@ export default async function Page({
                   name="password"
                 />
               </label>
-              <button name="op" value="password">
-                Save password
-              </button>
+              <AuthButton value="password">Save password</AuthButton>
             </>
           ) : (
             <>
@@ -106,12 +105,8 @@ export default async function Page({
                   autoComplete="current-password"
                 />
               </label>
-              <button name="op" value="login">
-                Sign in
-              </button>
-              <button name="op" value="reset">
-                Send reset code
-              </button>
+              <AuthButton value="login">Sign in</AuthButton>
+              <AuthButton value="reset">Send reset code</AuthButton>
               <Link href="/confirm">Enter invitation or reset code</Link>
             </>
           )}

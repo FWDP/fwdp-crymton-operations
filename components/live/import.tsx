@@ -113,6 +113,7 @@ export function ImportProjects({ d }: { d: Workspace }) {
         every row before confirming.
       </p>
       <input
+        aria-label="Project workbook"
         type="file"
         disabled={busy}
         accept=".xlsx"
@@ -184,7 +185,14 @@ export function ImportProjects({ d }: { d: Workspace }) {
           </button>
         </>
       )}
-      <p role="status">{message}</p>
+      <p
+        className={message.endsWith('Failed rows: none') ? 'good' : ''}
+        role={
+          message && !message.endsWith('Failed rows: none') ? 'alert' : 'status'
+        }
+      >
+        {busy ? 'Importing projects…' : message}
+      </p>
     </details>
   )
 }

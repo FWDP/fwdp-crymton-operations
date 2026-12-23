@@ -11,7 +11,7 @@ const instructions: Record<string, string> = {
   subcontractors:
     'Open a subcontractor to review related project assignments. Personnel allocations break down the contract amount.',
   dashboard:
-    'Choose a module from the navigation. On small screens swipe the navigation horizontally. Summary counts follow your filters.',
+    'Choose a module from the navigation. On small screens use Menu to open the groups. Summary counts follow your filters.',
   clients:
     'Enter a unique reference and the registered company name. To rename a customer, open its reference and choose Edit. Existing projects keep the same customer ID.',
   projects:

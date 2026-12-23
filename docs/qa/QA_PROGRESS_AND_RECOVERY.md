@@ -68,3 +68,7 @@ Archived QA50ae9ac5da98 (50f33ca) with 14 passing hosted stages and 22 isolated 
 ### Funding controls verified locally
 
 202612010007 adds an insert guard under transact's existing parent locks. Database suite 14/14 including parent suite. PostgreSQL 17.12 two-session payment and expense/return races passed (evidence/finance/locks.txt). The initial over-limit order also caused an accounting assertion mismatch (3.48 vs 3.45), resolved with the guard. Hosted still 006. Next UI and Mac automation.
+
+### Workspace refinement implementation
+
+Financial commit ab17a42 preserved. Implemented contextual form feedback, pending authentication, grouped navigation, badges, scoped project totals, private document feedback and responsive layouts. Added negative UI flows, print and keyboard assertions, isolated axe scans and capture mode. Typecheck passed before test instrumentation. Regression pending.

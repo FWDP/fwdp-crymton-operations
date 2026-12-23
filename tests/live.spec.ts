@@ -1,3 +1,9 @@
+import { writeFile } from 'node:fs/promises'
+declare global {
+  interface Window {
+    axe: typeof import('axe-core')
+  }
+}
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 test('protected workspace and excluded modules', async ({ page, request }) => {
@@ -288,15 +294,45 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     await signIn(p, name)
     return p
   }
-  const shot=async(p:Page,key:string)=>{
-    const phase=process.env.UI_CAPTURE
-    if(!['before','after'].includes(phase||''))return
+  const scans: Record<string, unknown> = {}
+  const shot = async (p: Page, key: string) => {
+    const phase = process.env.UI_CAPTURE
+    if (!['before', 'after'].includes(phase || '')) return
     expect(new URL(p.url()).hostname).toBe('127.0.0.1')
-    await p.evaluate(()=>document.fonts.ready)
-    await p.screenshot({path:'docs/qa/evidence/ui/'+phase+'/'+key+'.png',animations:'disabled'})
+    await p.evaluate(() => document.fonts.ready)
+    await p.screenshot({
+      path: 'docs/qa/evidence/ui/' + phase + '/' + key + '.png',
+      animations: 'disabled',
+    })
+    if (phase === 'after' && key !== 'loading') {
+      if (!(await p.evaluate(() => Boolean(window.axe))))
+        await p.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+      scans[key] = await p.evaluate(async () => {
+        const scan = await window.axe.run({
+          runOnly: {
+            type: 'tag',
+            values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+          },
+        })
+        return {
+          width: innerWidth,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          checks: scan.passes.length,
+          review: scan.incomplete.map((r) => r.id),
+          violations: scan.violations.map((r) => ({
+            rule: r.id,
+            nodes: r.nodes.map((n) => n.target),
+          })),
+        }
+      })
+      await writeFile(
+        'docs/qa/evidence/ui/after/accessibility.json',
+        JSON.stringify(scans, null, 2),
+      )
+    }
   }
   await admin.goto('/')
-  await shot(admin,'login')
+  await shot(admin, 'login')
   await signIn(admin, 'admin')
   const click = (p: Page, name: string) =>
     p.getByRole('button', { name, exact: true }).click()
@@ -325,18 +361,47 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
         )
       } else await field.fill(value)
     }
-    if(kind==='projects')await shot(p,'creation')
-    if(kind==='clients'&&process.env.UI_CAPTURE){
-      await p.route('**/clients',async route=>{
-        if(route.request().method()==='POST')await new Promise(resolve=>setTimeout(resolve,1400))
+    if (kind === 'projects') await shot(p, 'creation')
+    if (kind === 'clients' && process.env.UI_CAPTURE) {
+      await p.route('**/clients', async (route) => {
+        if (route.request().method() === 'POST')
+          await new Promise((resolve) => setTimeout(resolve, 1400))
         await route.continue()
       })
     }
+    if (
+      kind === 'purchase-orders' ||
+      kind === 'expenses' ||
+      kind === 'returns'
+    ) {
+      const key = kind === 'purchase-orders' ? 'quantity' : 'amount'
+      const amount = form.locator('[name=' + key + ']')
+      await amount.fill(
+        String(Number(values[key]) + (kind === 'expenses' ? 2001 : 1)),
+      )
+      await click(p, 'Save record')
+      await expect(p.getByRole('alert')).toContainText(
+        kind === 'purchase-orders'
+          ? 'exceeds the approved'
+          : 'exceed the released',
+      )
+      await expect(form.locator('[name=reference]')).toHaveValue(ref)
+      await amount.fill(values[key])
+    }
     await click(p, 'Save record')
-    if(kind==='clients'&&process.env.UI_CAPTURE)await shot(p,'loading')
+    if (kind === 'clients' && process.env.UI_CAPTURE) {
+      await expect(p.locator('[aria-busy=true] button')).toBeDisabled()
+      await shot(p, 'loading')
+    }
     const link = p.getByRole('link', { name: ref }).first()
     await expect(link, ref).toBeVisible()
-    if(kind==='clients')await shot(p,'success')
+    if (kind === 'clients') {
+      await expect(p.getByRole('status')).toContainText(
+        'Record saved successfully.',
+      )
+      await shot(p, 'success')
+      await click(p, 'Dismiss notification')
+    }
     const url = (await link.getAttribute('href'))!
     await p.goto(url)
     return url
@@ -348,7 +413,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     )
   }
   await admin.goto('/users')
-  await shot(admin,'users')
+  await shot(admin, 'users')
   await admin.getByPlaceholder('Full name').fill('QA invitation')
   await admin.getByPlaceholder('Email').fill('invited@example.invalid')
   await click(admin, 'invite')
@@ -370,7 +435,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   })
   const site = await other('site')
   expect((await site.goto(project))?.status()).toBe(404)
-  await shot(site,'denied')
+  await shot(site, 'denied')
   await admin.goto('/users')
   for (const name of ['site', 'buyer', 'finance', 'staff']) {
     const panel = admin.locator('details').filter({
@@ -385,7 +450,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     await panel.getByText('Assign project').click()
     await expect(panel.getByText('revoke')).toBeVisible()
   }
-  await shot(admin,'assignment')
+  await shot(admin, 'assignment')
   expect((await site.goto(project))?.status()).toBe(200)
   const manager = await other('management'),
     buyer = await other('buyer'),
@@ -403,7 +468,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   })
   await act(site, 'submit')
   await manager.goto(request)
-  await shot(manager,'purchase-approval')
+  await shot(manager, 'purchase-approval')
   await act(manager, 'approve')
   await create(buyer, 'purchase-orders', 'QA-Materials', {
     ...scope,
@@ -449,7 +514,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   }
   await upload('invalid')
   await expect(staff.getByText(/Upload failed/)).toBeVisible()
-  await shot(staff,'attachment-error')
+  await shot(staff, 'attachment-error')
   await upload('%PDF-fixture')
   const path = (await staff
     .getByText('Download document 1')
@@ -459,7 +524,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await act(staff, 'submit')
   await manager.goto(budget)
   await manager.getByLabel('Approved PHP').fill('22000')
-  await shot(manager,'budget-approval')
+  await shot(manager, 'budget-approval')
   await act(manager, 'approve')
   const funds = { ...scope, parent: '#QA-Travel' }
   await create(finance, 'releases', 'QA-Advance', { ...funds, amount: '22000' })
@@ -469,7 +534,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await finance.goto(budget)
   await click(finance, 'close')
   await expect(finance.getByText(/Could not save/)).toBeVisible()
-  await shot(finance,'close-error')
+  await shot(finance, 'close-error')
   await create(finance, 'returns', 'QA-Refund', { ...funds, amount: '2000' })
   await finance.goto(budget)
   await act(finance, 'close')
@@ -494,7 +559,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await expect(
     finance.getByText(/Outstanding ₱95,000.00/).first(),
   ).toBeVisible()
-  await shot(finance,'accounting')
+  await shot(finance, 'accounting')
   await finance.goto(project)
   for (const width of [390, 820, 1440]) {
     await finance.setViewportSize({ width, height: 900 })
@@ -509,24 +574,40 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
         Array.from(document.images).every((i) => i.naturalWidth > 0),
       ),
     ).toBeTruthy()
-    await shot(finance,'detail-'+width)
+    await shot(finance, 'detail-' + width)
     if (process.env.QA_EVIDENCE === '1')
       await finance.screenshot({
         path: 'docs/qa/evidence/project-' + width + '.png',
         fullPage: true,
       })
   }
-  if(process.env.UI_CAPTURE){
-    for(const width of [390,820,1280,1440]){
-      await admin.setViewportSize({width,height:900})
+  if (process.env.UI_CAPTURE) {
+    for (const width of [390, 820, 1280, 1440]) {
+      await admin.setViewportSize({ width, height: 900 })
       await admin.goto('/')
-      await shot(admin,'dashboard-'+width)
+      await shot(admin, 'dashboard-' + width)
+      if (width === 390) {
+        const menu = admin.getByRole('button', { name: 'Menu' })
+        await menu.focus()
+        await admin.keyboard.press('Enter')
+        await expect(admin.getByRole('navigation')).toBeVisible()
+        await shot(admin, 'mobile-menu')
+        await menu.press('Enter')
+        await expect(admin.getByRole('navigation')).toBeHidden()
+      }
     }
     await admin.goto('/projects')
-    await shot(admin,'listing')
+    await shot(admin, 'listing')
   }
   await finance.goto('/reports')
-  await shot(finance,'reports')
+  await shot(finance, 'reports')
+  await finance.emulateMedia({ media: 'print' })
+  await expect(finance.locator('aside')).toBeHidden()
+  await expect(finance.locator('tbody')).toContainText(
+    'Direct costs ₱200,000.00',
+  )
+  await expect(finance.locator('tbody')).toContainText('₱150,000.00')
+  await finance.emulateMedia({ media: 'screen' })
   await finance.getByRole('searchbox').fill('QA-Orchid')
   const download = finance.waitForEvent('download')
   await click(finance, 'Excel')
@@ -557,7 +638,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await expect(
     staff.getByText('Mark read', { exact: true }).first(),
   ).toBeVisible()
-  await shot(staff,'notifications')
+  await shot(staff, 'notifications')
   await click(staff, 'Mark all as read')
   await expect(staff.getByText('Mark read', { exact: true })).toHaveCount(0)
   await admin.goto('/users')
@@ -569,6 +650,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     .locator('details')
     .filter({ has: admin.locator('summary').filter({ hasText: /^site ·/ }) })
     .getByRole('button', { name: 'revoke' })
+  admin.once('dialog', (dialog) => dialog.accept())
   await revoke.click()
   await expect(revoke).toHaveCount(0)
   expect((await site.goto(project))?.status()).toBe(404)

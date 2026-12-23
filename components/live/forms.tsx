@@ -1,5 +1,7 @@
 'use client'
-import { useState, type ReactNode } from 'react'
+import { Notify, Badge } from './feedback'
+import { useRouter } from 'next/navigation'
+import { useContext, useState, type ReactNode } from 'react'
 import { mutate } from '@/lib/live/actions'
 import {
   rights,
@@ -24,19 +26,62 @@ export function Form({
   label?: string
   done?: () => void
 }) {
+  const notify = useContext(Notify)
+  const destructive = ['void', 'archive', 'reject', 'revoke'].includes(op)
   const [error, set] = useState(''),
     [busy, wait] = useState(false)
   return (
     <form
+      data-operation={op}
+      aria-busy={busy}
       onSubmit={async (e) => {
         e.preventDefault()
         if (busy) return
         const form = e.currentTarget
+        if (
+          (destructive ||
+            op === 'role' ||
+            (op === 'profile' &&
+              !form
+                .querySelector('[name=active]')
+                ?.matches(':checked,[type=hidden]'))) &&
+          !window.confirm(
+            'Confirm ' +
+              (label || op) +
+              '? This changes access or record status.',
+          )
+        )
+          return
+        notify('')
+        set('')
         wait(true)
         try {
           const err = await mutate(new FormData(form))
-          set(err || 'Saved')
+          set(err || '')
           if (!err) {
+            const kind =
+              form.querySelector<HTMLInputElement>('[name=kind]')?.value
+            const messages: Record<string, string> = {
+              approve: 'Request approved.',
+              submit: 'Request submitted.',
+              review: 'Review started.',
+              reject: 'Request rejected.',
+              return: 'Request returned for revision.',
+              close: 'Reconciliation closed.',
+              invite: 'Invitation sent.',
+              read: 'Marked as read.',
+              reconcile: 'Submitted for reconciliation.',
+              deliver: 'Delivery recorded.',
+              issue: 'Invoice issued.',
+              revoke: 'Project access removed.',
+              grant: 'Project access assigned.',
+            }
+            notify(
+              messages[op] ||
+                (['collections', 'subcontractor-payments'].includes(kind || '')
+                  ? 'Payment recorded successfully.'
+                  : 'Record saved successfully.'),
+            )
             done?.()
             if (!id) form.reset()
           }
@@ -51,8 +96,16 @@ export function Form({
       {id && <input type="hidden" name="id" value={id} />}
       {revision && <input type="hidden" name="revision" value={revision} />}
       {children}
-      <Button disabled={busy}>{busy ? 'Saving…' : label || op}</Button>
-      {error && <span role="status">{error}</span>}
+      <Button className={destructive ? 'danger' : ''} disabled={busy}>
+        {busy ? (
+          <span role="status" className="processing">
+            Saving record…
+          </span>
+        ) : (
+          label || op
+        )}
+      </Button>
+      {error && <span role="alert">{error}</span>}
     </form>
   )
 }
@@ -120,17 +173,29 @@ export function Admin({ d, page }: { d: Workspace; page: string }) {
     <>
       <h2>Invite employee</h2>
       <Form op="invite">
-        <input name="name" required placeholder="Full name" />
-        <input required type="email" name="email" placeholder="Email" />
+        <label>
+          Full name
+          <input name="name" required placeholder="Full name" />
+        </label>
+        <label>
+          Email
+          <input required type="email" name="email" placeholder="Email" />
+        </label>
         {roles()}
       </Form>
       {d.profiles.map((p) => (
         <details key={p.id}>
           <summary>
-            {p.name} · {p.role} · {p.active ? 'Active' : 'Inactive'}
+            {p.name} · {p.role} ·{' '}
+            <Badge text={p.active ? 'Active' : 'Inactive'} />
           </summary>
           <Form op="profile" id={p.id} label="Update profile">
-            <input name="name" required defaultValue={p.name} />
+            <input
+              aria-label="Employee name"
+              name="name"
+              required
+              defaultValue={p.name}
+            />
             {p.id === d.me.id ? (
               <input type="hidden" name="role" value={p.role} />
             ) : (
@@ -150,7 +215,7 @@ export function Admin({ d, page }: { d: Workspace; page: string }) {
             </label>
           </Form>
           <Form op="grant" id={p.id} label="Assign project">
-            <select required name="project">
+            <select required aria-label="Assign project" name="project">
               {projects.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
@@ -457,6 +522,9 @@ export function Editor({
   )
 }
 export function Evidence({ d, row }: { d: Workspace; row: Row }) {
+  const [busy, wait] = useState(false)
+  const notify = useContext(Notify)
+  const router = useRouter()
   const [message, set] = useState('')
   return (
     <section>
@@ -465,7 +533,14 @@ export function Evidence({ d, row }: { d: Workspace; row: Row }) {
         <p key={name}>
           <a href={'/api/evidence?path=' + row.id + '/' + name}>
             Download document {i + 1}
-          </a>
+          </a>{' '}
+          · {row.reference} (
+          {name
+            .split('.')
+            .pop()
+            ?.match(/^(pdf|jpg|jpeg|png)$/i)?.[0]
+            .toUpperCase() || 'file'}
+          )
         </p>
       ))}
       {row.owner_id === d.me.id &&
@@ -473,12 +548,28 @@ export function Evidence({ d, row }: { d: Workspace; row: Row }) {
           <form
             onSubmit={async (e) => {
               e.preventDefault()
-              const result = await fetch('/api/evidence', {
-                method: 'POST',
-                body: new FormData(e.currentTarget),
-              })
-              if (result.ok) location.reload()
-              else set('Upload failed. Check file type, size and access.')
+              if (busy) return
+              const form = e.currentTarget
+              wait(true)
+              set('')
+              notify('')
+              try {
+                const result = await fetch('/api/evidence', {
+                  method: 'POST',
+                  body: new FormData(e.currentTarget),
+                })
+                if (result.ok) {
+                  form.reset()
+                  router.refresh()
+                  notify('Document uploaded successfully.')
+                } else set('Upload failed. Check file type, size and access.')
+              } catch {
+                set(
+                  'Upload interrupted. Refresh and check documents before retrying.',
+                )
+              } finally {
+                wait(false)
+              }
             }}
           >
             <input name="id" type="hidden" value={row.id} />
@@ -491,8 +582,16 @@ export function Evidence({ d, row }: { d: Workspace; row: Row }) {
                 accept=".pdf,.png,.jpg,.jpeg"
               />
             </label>
-            <button>Upload</button>
-            {message}
+            <button disabled={busy}>
+              {busy ? (
+                <span role="status" className="processing">
+                  Uploading…
+                </span>
+              ) : (
+                'Upload'
+              )}
+            </button>
+            {message && <span role="alert">{message}</span>}
           </form>
         )}
     </section>

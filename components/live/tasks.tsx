@@ -1,3 +1,4 @@
+import { Badge } from './feedback'
 import { type Row, type Workspace, labels } from '@/lib/live/model'
 import { useState } from 'react'
 
@@ -67,10 +68,11 @@ export function Tasks({
           <a key={row.id} href={'/' + row.kind + '/' + row.id}>
             <strong>{task}</strong>
             <span>
-              {labels[row.kind]} · {row.reference} · {row.name}
+              {labels[row.kind]} · {row.reference}
+              {row.name !== row.reference ? ' · ' + row.name : ''}
             </span>
             <span>
-              {state}
+              <Badge text={state} />
               {row.due && ' · ' + row.due}
             </span>
           </a>
