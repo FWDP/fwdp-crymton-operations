@@ -398,7 +398,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     ...scope,
     description: 'Cabling',
     unit: 'm',
-    quantity: '100.125',
+    quantity: '120.000',
     price: '1000',
   })
   await act(site, 'submit')

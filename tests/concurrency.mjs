@@ -108,6 +108,48 @@ try {
   console.log(
     'PASS Two connections. Second collection blocked on lock, then refused. One PHP 255000 payment against PHP 350000.',
   )
+  const owner = crypto.randomUUID()
+  await a.query('reset role')
+  await a.query('insert into auth.users(id) values($1)', [owner])
+  await a.query(
+    "insert into profiles(id,name,role) values($1,'QA owner','Requesting Personnel')",
+    [owner],
+  )
+  await a.query('insert into project_access values($1,$2)', [project, owner])
+  await a.query(
+    "set role authenticated; set request.jwt.claim.sub='" + owner + "'",
+  )
+  const budget = await create(a, 'budgets', {
+    project,
+    amount: 100,
+    detail: 'Test',
+    due: '2026-12-31',
+  })
+  await a.query("select transact('submit',$1)", [
+    JSON.stringify({ id: budget, revision: 1 }),
+  ])
+  await b.query("select transact('approve',$1)", [
+    JSON.stringify({ id: budget, revision: 2, approved: 90 }),
+  ])
+  await create(b, 'releases', { project, parent: budget, amount: 40 })
+  await a.query('begin')
+  await create(a, 'expenses', { project, parent: budget, amount: 35 })
+  const competing = assert.rejects(
+    create(b, 'returns', { project, parent: budget, amount: 6 }),
+    /Exceeds released funds/,
+  )
+  await a.query('select pg_sleep(0.2)')
+  assert.equal(
+    (await a.query('select cardinality(pg_blocking_pids($1)) n', [b.processID]))
+      .rows[0].n,
+    1,
+  )
+  await a.query('commit')
+  await competing
+  await create(b, 'returns', { project, parent: budget, amount: 5 })
+  console.log(
+    'PASS Partial release 40. Concurrent return 6 waited for expense 35 then failed. Return 5 accepted.',
+  )
 } finally {
   await Promise.allSettled(clients.map((c) => c.end()))
   run('pg_ctl', '-w', 'stop')

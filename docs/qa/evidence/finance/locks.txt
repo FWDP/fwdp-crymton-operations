@@ -1,0 +1,3 @@
+Local PostgreSQL 17.12
+PASS Two connections. Second collection blocked on lock, then refused. One PHP 255000 payment against PHP 350000.
+PASS Partial release 40. Concurrent return 6 waited for expense 35 then failed. Return 5 accepted.

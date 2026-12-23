@@ -216,6 +216,6 @@ createServer(async (req, res) => {
     send({}, 404)
   } catch (e) {
     console.error(e.message)
-    send({}, 400)
+    send({ code: e.code }, 400)
   }
 }).listen(55431, '127.0.0.1')

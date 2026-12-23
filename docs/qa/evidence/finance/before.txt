@@ -1,0 +1,11 @@
+test at tests/database.mjs:66:11
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/fwdp-crymton-operations/tests/database.mjs:95:7)
+      at async TestContext.<anonymous> (file:///workspace/fwdp-crymton-operations/tests/database.mjs:66:3)
+test at tests/database.mjs:108:11
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/fwdp-crymton-operations/tests/database.mjs:120:5)
+      at async TestContext.<anonymous> (file:///workspace/fwdp-crymton-operations/tests/database.mjs:108:3)
+test at tests/database.mjs:428:11
+      at TestContext.<anonymous> (file:///workspace/fwdp-crymton-operations/tests/database.mjs:437:14)
+      at async TestContext.<anonymous> (file:///workspace/fwdp-crymton-operations/tests/database.mjs:428:3)

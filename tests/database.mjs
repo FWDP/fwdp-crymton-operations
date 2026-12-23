@@ -92,9 +92,17 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
       )
       await login(1)
       await create('expenses', { project, parent, amount: 35 })
+      await assert.rejects(
+        create('expenses', { project, parent, amount: 6 }),
+        /Exceeds released funds/,
+      )
       await act(parent, 'reconcile')
       await login(2)
       await assert.rejects(act(parent, 'close'), /Action unavailable/)
+      await assert.rejects(
+        create('returns', { project, parent, amount: 6 }),
+        /Exceeds released funds/,
+      )
       await create('returns', { project, parent, amount: 5 })
       await act(parent, 'close')
       assert.equal((await read(parent)).status, 'Closed')
@@ -115,6 +123,16 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
     await login(0)
     await act(parent, 'approve')
     await login(3)
+    await assert.rejects(
+      create('purchase-orders', {
+        project,
+        parent,
+        party,
+        lines: [{ ...lines[0], price: 1.16 }],
+      }),
+      /Exceeds approval/,
+    )
+    assert.equal((await read(parent)).status, 'Approved')
     await create('purchase-orders', { project, parent, party, lines })
     await assert.rejects(
       create('purchase-orders', { project, parent, party, lines }),

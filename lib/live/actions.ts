@@ -190,6 +190,12 @@ export async function mutate(form: FormData) {
   const result = await execute()
   if ('partial' in result)
     return 'Auth accepted the invitation but the profile could not be created. Access is blocked. Verify the identity and repair the profile before retrying.'
+  if (result.error && typeof result.error === 'object') {
+    if (result.error.code === 'P1001')
+      return 'Could not save. Expenses and returns exceed the released balance. Check the remaining funds.'
+    if (result.error.code === 'P1002')
+      return 'Could not save. The order exceeds the approved request. Correct the amount or obtain a new approval.'
+  }
   if (result.error && op === 'invite')
     return 'Invitation failed. Check existing accounts, SMTP configuration and invitation limits.'
   if (result.error && op === 'progress')

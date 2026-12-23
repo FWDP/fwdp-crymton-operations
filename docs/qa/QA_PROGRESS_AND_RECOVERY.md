@@ -60,3 +60,11 @@ Preserved local evidence commits b651fe7 and 9f033f7 above application checkpoin
 A temporary loopback rehearsal of the new workflow on Linux with Node 22.24.0, Chromium, the local application and synthetic Auth, Storage and database fixtures exercised all 14 automated stages. Sign-in prompts were simulated. A resume rehearsal reran the two session gates and skipped completed business steps. The archive exclusion test passed, including a private marker, and the archive contained only four report files and three cropped images. Targeted lint and the normal production build passed. No native Mac or hosted authentication was performed. The hosted configuration is fixed to the protected alias and has no fixture mode.
 
 Historical results remain 35 passed, 0 failed, 6 blocked, eight corrected findings. Check the new deployment source SHA in Vercel. QA-40, privileged checks and manual acceptance items stay pending regardless of automated exit status.
+
+## Resumed QA closure • 512c1b0
+
+Archived QA50ae9ac5da98 (50f33ca) with 14 passing hosted stages and 22 isolated before views. Invitation manually initiated. No retest credit for later revisions. Two new negative tests reproduced missing rejections on the original six migrations (expense above released balance and order above approved request). Keep hosted migrations unchanged pending authorization.
+
+### Funding controls verified locally
+
+202612010007 adds an insert guard under transact's existing parent locks. Database suite 14/14 including parent suite. PostgreSQL 17.12 two-session payment and expense/return races passed (evidence/finance/locks.txt). The initial over-limit order also caused an accounting assertion mismatch (3.48 vs 3.45), resolved with the guard. Hosted still 006. Next UI and Mac automation.
