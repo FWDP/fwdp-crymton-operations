@@ -1,6 +1,6 @@
 # CRYMTON staging validation
 
-**Blocked for authenticated testing.** The reviewed baseline was fa270b5. The application changes are in 9379436 with additional tests in a7acf03.
+**Blocked for authenticated testing.** The reviewed baseline was fa270b5. The application changes are in 9379436 with additional tests in a7acf03 and dependency remediation in 8d60bc4.
 
 ## Verified from Cloud
 

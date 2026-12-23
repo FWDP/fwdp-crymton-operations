@@ -2,9 +2,9 @@
 
 **NOT READY FOR CLIENT UAT.** Hosted user workflows remain unverified. The Cloud network refused the protected preview connection. Anonymous development API checks passed. No hosted writes were attempted.
 
-## Results at a7acf03
+## Results at 8d60bc4
 
-The [results workbook](CRYMTON_Phase_1_Test_Results.xlsx) groups 40 checks into 34 passed, 0 failed and 6 blocked. This counts 17 Chromium cases, 13 database subtests, one locking test, one combined build gate and two hosted read-only checks. The [defect register](CRYMTON_Defect_Register.xlsx) tracks five corrected findings and one high-priority environment blocker.
+The [results workbook](CRYMTON_Phase_1_Test_Results.xlsx) groups 41 checks into 35 passed, 0 failed and 6 blocked. This counts 17 Chromium cases, 13 database subtests, one locking test, one combined build gate, one dependency audit and two hosted read-only checks. The [defect register](CRYMTON_Defect_Register.xlsx) tracks eight corrected findings and one high-priority environment blocker.
 
 | Execution | Actual result | Evidence |
 |---|---|---|
@@ -44,6 +44,12 @@ The browser used Next.js server actions, local Auth and Storage protocol doubles
 ## Usability and residual risk
 
 - Chromium verified project page width and loaded images at [390](evidence/project-390.png), [820](evidence/project-820.png) and [1440](evidence/project-1440.png) pixels. Wide tables and mobile navigation scroll horizontally. Mobile keyboard focus, empty search, duplicate feedback, duplicate workbook rows, cancelled import and walkthrough progression were exercised. Full screen-reader, touch, loading-state and cross-browser coverage remains open.
-- Corrected omitted financial totals, invalid parent choices, three-decimal quantity entry, duplicated detail fields and text-formatted fixture amounts. Test the complete selector matrix, printed reports, CSV, deadline filters, full settlement, multiple partial releases, overspending policy, revision after return and every tutorial step before sign-off.
+- Corrected omitted financial totals, invalid parent choices, three-decimal quantity entry, duplicated detail fields and text-formatted fixture amounts. Test the complete selector matrix, printed reports, CSV escaping edge cases, deadline filters, full settlement, multiple partial releases, overspending policy, revision after return and every tutorial step before sign-off.
 - A buyer can change quantities during conversion. The scenario changed a PHP 100,125 request into a PHP 120,000 PO. Confirm the permitted variance and reapproval policy with the business owner. No new approval limit was imposed. Confirm invoice caps, overspend treatment and partially funded closure rules against the [decision list](../CLIENT_VALIDATION_ITEMS.md).
 - Hosted identity lifecycle, database permissions, Storage, recovery drill, mail provider failure handling and all critical hosted workflows remain open. See [staging actions](CRYMTON_Staging_Validation_Report.md). No client documentation was generated.
+
+## Dependency follow-up
+
+GitHub reported six alerts on the default branch. The integration could not inspect the individual Dependabot alerts. The feature lockfile independently showed three affected packages. We patched cross-spawn and minimatch in the development toolchain, replaced SheetJS with write-excel-file for exports and used the existing read-excel-file reader for verification. The shared local demo export helper uses the new writer too. The deployed demo and main were left untouched. The [feature audit](evidence/dependencies.txt) now reports zero known vulnerabilities. This cannot close or reconcile the default branch alerts. The repository owner should review those separately.
+
+As additional checks outside the 41 workbook cases, the full local demo passed 11 tests and the Phase 1 demo passed 12. A local Zustand storage warning occurred during the Phase 1 run without a failed assertion. The default build was restored afterward. The isolated lifecycle test also verified CSV cost and profit values.

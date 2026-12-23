@@ -1,0 +1,9 @@
+Initial branch npm audit reported three affected packages.
+Critical cross-spawn 7.0.6 (development dependency, Windows advisories)
+Low minimatch 11.0.9 (development dependency)
+High xlsx 0.18.5 (export code and local test helpers)
+Updated tooling through lockfile remediation and replaced xlsx with write-excel-file.
+Independent openpyxl check of a two-sheet synthetic writer sample passed.
+Formula-like text stored as string and numeric PHP preserved. Reader applied its default style.
+Final feature branch npm audit
+found 0 vulnerabilities

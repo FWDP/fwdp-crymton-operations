@@ -1,12 +1,14 @@
 # QA progress and recovery
 
-Branch `feature/crymton-production-v1` in FWDP/fwdp-crymton-operations. The evidence commit adds only docs/qa. Resolve its full hash with `git log -1 --format=%H -- docs/qa/QA_PROGRESS_AND_RECOVERY.md`.
+Branch `feature/crymton-production-v1` in FWDP/fwdp-crymton-operations. The final evidence commit adds only docs/qa. Resolve its full hash with `git log -1 --format=%H -- docs/qa/QA_PROGRESS_AND_RECOVERY.md`.
 
 | Checkpoint | Work and evidence |
 |---|---|
 | fa270b5 | Clean starting tree and identical remote feature SHA. Preserved six migrations and prior access controls. |
 | 9379436 | Fixed reporting, numeric cells, dependency choices, detail presentation and quantity precision. Added six-role browser flow, access denials, storage mock, inbox and concurrent payment coverage. Initial Excel text mismatch corrected and retested. |
 | a7acf03 | Added invalid confirmation, missing profile, mobile duplicate feedback, focus, empty state and import cancellation coverage. Final isolated run passed 17 cases. Database runner passed 14 including its parent. PostgreSQL locking passed. Lint, types, builds and default smoke suite passed. |
+| f306f78 | Initial evidence pushed to feature only. GitHub Vercel status succeeded. Push reported alerts on the separate default branch. |
+| 8d60bc4 | Updated vulnerable lint dependencies and replaced SheetJS. Added CSV content verification and independent Excel readback. Feature npm audit returned zero findings. |
 | Evidence | Internal reports, screenshots, sanitized logs and workbooks. Six hosted groups remain blocked or deferred. |
 
 ## Resume
@@ -18,7 +20,7 @@ Branch `feature/crymton-production-v1` in FWDP/fwdp-crymton-operations. The evid
 
 ```sh
 git status -sb
-git log -3 --oneline
+git log -6 --oneline
 git ls-remote origin refs/heads/feature/crymton-production-v1
 npm run lint
 npm run typecheck

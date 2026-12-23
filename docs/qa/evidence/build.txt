@@ -1,13 +1,26 @@
 PASS lint
 PASS typecheck
-PASS isolated build and tests
-PASS default build and smoke suite
+isolated
 ▲ Next.js 16.4.6 (Turbopack)
-✓ Compiled successfully in 1360ms
+✓ Compiled successfully in 5.8s
+  Finished TypeScript in 7.9s ...
+  17 passed (59.9s)
+b-full
+▲ Next.js 16.4.6 (Turbopack)
+✓ Compiled successfully in 8.6s
+  Finished TypeScript in 3.8s ...
+full
+  11 passed (25.9s)
+b-phase1
+▲ Next.js 16.4.6 (Turbopack)
+✓ Compiled successfully in 5.0s
   Finished TypeScript in 3.3s ...
-✓ Generating static pages using 4 workers (7/7) in 202ms
-  ✓   1 [chromium] › tests/deployment.spec.ts:3:1 › production health and repository asset isolation (321ms)
-  ✓   2 [chromium] › tests/live.spec.ts:2:1 › protected workspace and excluded modules (3.0s)
-  ✓  17 [chromium] › tests/origin.spec.ts:3:1 › links accept only exact configured origins (10ms)
+phase1
+  12 passed (40.9s)
+default
+▲ Next.js 16.4.6 (Turbopack)
+✓ Compiled successfully in 3.0s
+  Finished TypeScript in 3.6s ...
+smoke
   14 skipped
-  3 passed (9.7s)
+  3 passed (7.8s)
