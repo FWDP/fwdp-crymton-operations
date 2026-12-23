@@ -80,3 +80,7 @@ First isolated run passed 16/17. New error assertion matched Next's route announ
 ### Runner and queue checkpoint
 
 Node 22.24.0 Linux loopback with synthetic sign-ins passed full 14 stages and the separate 10-stage read-only path using the same records. Reporter isolation tests 2/2. No hosted coverage from these rehearsals. Confirmed reminder deduplication, simulated failed delivery cooldown and four-attempt cap plus admin audit/history write denial in passing database suite. Visual review found invalid summary-page creation control for administrators and repetitive approval fields. Corrected both and added mobile and cancel-confirm checks.
+
+### Database closure • source 8f5e4c2 plus recovery test
+
+15 passing database results including the parent suite. Restored fresh isolated PGlite from an in-memory snapshot and compared fixture identity links, private object metadata, audit count, ledger, financial guards and anonymous denial. Both PostgreSQL races passed again with the transaction-wrapped migration. Development anonymous reads denied and Auth settings passed. No live mail or privileged hosted changes. New read-only scripts/staging-finance-check.sql returns guard state and violation counts.

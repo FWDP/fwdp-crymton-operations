@@ -1,23 +1,24 @@
 ▶ migrations, RLS and transaction lifecycle
-  ✔ budget review, release, reconciliation and visibility (89.393645ms)
-  ✔ purchasing and single conversion (30.154939ms)
-  ✔ issued invoices and payment caps (29.572325ms)
-  ✔ rename, subcontractor cost limits, billing and partial payment (28.3388ms)
-  ✔ restricted evidence, rejection, inbox and mock outbox idempotency (124.551857ms)
-  ✔ project progress enforces membership, roles, revision checks and audit attribution (21.545671ms)
-  ✔ direct project editor also validates completion and keeps progress history (8.441956ms)
-  ✔ all application tables have RLS, anon has no table or RPC privileges (20.576921ms)
-  ✔ purchasing cannot read or change financial records or grant privileges (22.066912ms)
-  ✔ accounting sees assigned PO summaries without request, supplier or item access (15.577157ms)
-  ✔ unrelated permissive Storage policies cannot widen private evidence access (24.719337ms)
-  ✔ administrator cannot approve own budget or archive linked customer (12.872501ms)
-  ✔ management and project staff cannot promote themselves or post collections (20.093577ms)
-✔ migrations, RLS and transaction lifecycle (3234.993033ms)
-ℹ tests 14
+  ✔ budget review, release, reconciliation and visibility (66.49204ms)
+  ✔ purchasing and single conversion (25.10859ms)
+  ✔ issued invoices and payment caps (23.285453ms)
+  ✔ rename, subcontractor cost limits, billing and partial payment (21.530993ms)
+  ✔ restricted evidence, rejection, inbox and mock outbox idempotency (72.161227ms)
+  ✔ project progress enforces membership, roles, revision checks and audit attribution (18.025571ms)
+  ✔ direct project editor also validates completion and keeps progress history (8.059531ms)
+  ✔ all application tables have RLS, anon has no table or RPC privileges (20.051842ms)
+  ✔ purchasing cannot read or change financial records or grant privileges (16.919631ms)
+  ✔ accounting sees assigned PO summaries without request, supplier or item access (11.362014ms)
+  ✔ unrelated permissive Storage policies cannot widen private evidence access (17.758085ms)
+  ✔ administrator cannot approve own budget or archive linked customer (9.95564ms)
+  ✔ management and project staff cannot promote themselves or post collections (14.922748ms)
+  ✔ isolated snapshot round trip for fixture identities, object metadata and balances (1660.09411ms)
+✔ migrations, RLS and transaction lifecycle (4929.146868ms)
+ℹ tests 15
 ℹ suites 0
-ℹ pass 14
+ℹ pass 15
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3373.370367
+ℹ duration_ms 5131.846808

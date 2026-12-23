@@ -604,5 +604,45 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
       }
     },
   )
+  await t.test(
+    'isolated snapshot round trip for fixture identities, object metadata and balances',
+    async () => {
+      await db.exec('reset role')
+      const check = readFileSync('scripts/staging-finance-check.sql', 'utf8')
+      assert.deepEqual(await query(check), [
+        {
+          guard_installed: true,
+          overdrawn: 0,
+          over_approval: 0,
+          unbalanced_closed: 0,
+        },
+      ])
+      const sql = `select
+      (select count(*)::int from auth.users u join profiles p on p.id=u.id) as identities,
+      (select jsonb_agg(name order by name) from storage.objects where bucket_id='evidence') as objects,
+      (select jsonb_agg(jsonb_build_array(id,amount,status,approved) order by id) from records) as ledger,
+      (select count(*)::int from audit) as events`
+      const original = await query(sql)
+      assert.ok(
+        original[0].identities >= 5 &&
+          original[0].objects.length &&
+          original[0].ledger.length &&
+          original[0].events,
+      )
+      const snapshot = await db.dumpDataDir()
+      const isolated = new PGlite({ loadDataDir: snapshot })
+      try {
+        assert.deepEqual((await isolated.query(sql)).rows, original)
+        assert.deepEqual((await isolated.query(check)).rows, await query(check))
+        await isolated.exec('set role anon')
+        await assert.rejects(
+          isolated.query('select * from records'),
+          /permission denied/,
+        )
+      } finally {
+        await isolated.close()
+      }
+    },
+  )
   await db.close()
 })
