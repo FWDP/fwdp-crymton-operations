@@ -523,3 +523,97 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   expect((await site.goto(project))?.status()).toBe(404)
   for (const p of [staff, site, buyer, manager, finance]) await p.close()
 })
+
+test('invalid confirmation and missing profile both fail closed', async ({
+  page,
+}) => {
+  test.skip(process.env.LOCAL_PROTOCOL_FIXTURE !== '1')
+  await page.goto('/confirm')
+  await page.getByLabel('Email', { exact: true }).fill('admin@example.invalid')
+  await page.getByLabel('Confirmation code').fill('000000')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText(/Unable to authenticate/)).toBeVisible()
+  await page.getByLabel('Email', { exact: true }).fill('orphan@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('fixture')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByText('No active workspace access.')).toBeVisible()
+})
+
+test('mobile form, duplicate feedback, empty search and cancelled workbook preview', async ({
+  page,
+}) => {
+  test.skip(process.env.LOCAL_PROTOCOL_FIXTURE !== '1')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signIn(page, 'admin')
+  await page.goto('/clients')
+  await page.getByRole('searchbox').fill('NO_MATCH_SYNTHETIC')
+  await expect(page.getByText('No matching records.')).toBeVisible()
+  await page.getByRole('searchbox').clear()
+  const add = async () => {
+    await page.getByText('New record').click()
+    const field = page.getByLabel('Reference', { exact: true })
+    await field.focus()
+    await field.press('Tab')
+    await expect(page.getByLabel('Company name')).toBeFocused()
+    await field.fill('QA-MAPPING')
+    await page.getByLabel('Company name').fill('Mapping customer')
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390)
+    await page.getByText('Save record').click()
+  }
+  await add()
+  await expect(
+    page.getByRole('link', { name: /Mapping customer/ }),
+  ).toBeVisible()
+  await add()
+  await expect(page.getByText(/duplicate references/)).toBeVisible()
+  await page.goto('/projects')
+  await page.getByText('Import projects from Excel').click()
+  const upload = async (duplicate: boolean) => {
+    const row = [
+      'QA-CANCEL',
+      'Preview',
+      'Mapping customer',
+      10,
+      '2026-01-01',
+      '2026-02-01',
+      'CCTV Systems',
+      'Supply',
+    ]
+    const sheet = XLSX.utils.aoa_to_sheet([
+      [
+        'Project reference',
+        'Scope of works',
+        'Company name',
+        'Contract price',
+        'Start date',
+        'Target completion',
+        'Category',
+        'Service type',
+      ],
+      row,
+      ...(duplicate ? [row] : []),
+    ])
+    const book = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(book, sheet, 'Test')
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({
+        name: 'preview.xlsx',
+        mimeType:
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
+      })
+  }
+  await upload(true)
+  await expect(page.getByText(/missing or duplicate reference/)).toBeVisible()
+  const confirm = page.getByText('Confirm import')
+  await expect(confirm).toBeDisabled()
+  await upload(false)
+  await expect(confirm).toBeEnabled()
+  page.once('dialog', (d) => d.dismiss())
+  await confirm.click()
+  await page.reload()
+  await expect(page.getByRole('link', { name: /QA-CANCEL/ })).toHaveCount(0)
+})

@@ -11,6 +11,7 @@ const accounts = [
   ['site', 'Project Staff'],
   ['staff', 'Requesting Personnel'],
   ['invited', 'Requesting Personnel'],
+  ['orphan', 'Requesting Personnel'],
   ['disabled', 'Administrator'],
 ].map(([name, role]) => {
   const id = crypto.randomUUID()
@@ -41,7 +42,7 @@ for (const f of readdirSync('supabase/migrations').sort())
   await db.exec(readFileSync('supabase/migrations/' + f, 'utf8'))
 for (const { name, role, user } of accounts) {
   await db.query('insert into auth.users values($1,$2)', [user.id, user.email])
-  if (name === 'invited') continue
+  if (name === 'invited' || name === 'orphan') continue
   await db.query(
     'insert into profiles(id,name,role,active) values($1,$2,$3,$4)',
     [user.id, name, role, name !== 'disabled'],
