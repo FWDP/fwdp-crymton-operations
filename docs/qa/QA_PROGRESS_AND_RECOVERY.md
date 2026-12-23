@@ -143,3 +143,7 @@ Archive committed at aafdbd8. The extended rollback script passed in the private
 ### Hosted financial clearance • 9cf39a1
 
 Two overlapping SQL Editor screenshots verified as one PASS row. Preserved the exact transcript, provenance and repository SQL digest in evidence/finance/hosted-007.json. D09 and D10 closed on development. Positive cases, three P1001 and two P1002 exceptions, stored attribution and rollback verified. Do not rerun 007, the financial fixtures or the six-role regression. Pending private Auth edge checks are separate.
+
+### UI source freeze • 9cf39a14c52ffe0125ff7071e8ff34196dd8c730
+
+Confirmed identical source to isolated 8f5e4c2 and hosted 0d0a881. Verified both hosted checksum lists, 52 PNGs and 29 stable scans. See evidence/ui/freeze.json. No redesign or repeat transaction regression needed. Reopen the affected review if UI source changes. Private security completion and client documentation remain on hold.
