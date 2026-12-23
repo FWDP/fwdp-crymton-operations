@@ -1,0 +1,5 @@
+# Recovery boundary
+
+See [database test output](../security/database.txt) and the final test in tests/database.mjs. A new in-memory PGlite instance loaded a snapshot of synthetic identities, memberships, object metadata, records, balances and audit events. The original and restored data matched for the asserted columns, financial exceptions were zero and anonymous access remained denied. No dump is retained. This cannot demonstrate recovery of Supabase credentials, MFA, Storage bytes or provider configuration.
+
+Before production, obtain an approved isolated restore target with outbound mail and integrations disabled. Capture the backup timestamp and recovery point, restore Auth and application data plus a separate object backup. Compare profile links, permissions, object hashes and access, financial balances and audit continuity. Record elapsed recovery time and gaps against agreed objectives. Obtain operations and security sign-off. Never target development or production for the drill.

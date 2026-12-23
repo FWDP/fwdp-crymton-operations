@@ -1,0 +1,205 @@
+{
+  "login-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 22,
+    "review": [],
+    "violations": []
+  },
+  "login": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 22,
+    "review": [],
+    "violations": []
+  },
+  "users": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 26,
+    "review": [],
+    "violations": []
+  },
+  "users-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 26,
+    "review": [],
+    "violations": []
+  },
+  "success": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "creation": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 28,
+    "review": [],
+    "violations": []
+  },
+  "creation-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 29,
+    "review": [],
+    "violations": []
+  },
+  "denied": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 16,
+    "review": [],
+    "violations": []
+  },
+  "assignment": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 26,
+    "review": [],
+    "violations": []
+  },
+  "purchase-approval": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "attachment-error": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "attachment-error-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "budget-approval": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "budget-approval-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "close-error": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 29,
+    "review": [],
+    "violations": []
+  },
+  "accounting": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 29,
+    "review": [],
+    "violations": []
+  },
+  "detail-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 30,
+    "review": [],
+    "violations": []
+  },
+  "detail-820": {
+    "width": 820,
+    "overflow": 0,
+    "checks": 30,
+    "review": [],
+    "violations": []
+  },
+  "detail-1440": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 30,
+    "review": [],
+    "violations": []
+  },
+  "dashboard-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 29,
+    "review": [],
+    "violations": []
+  },
+  "mobile-menu": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 30,
+    "review": [],
+    "violations": []
+  },
+  "dashboard-820": {
+    "width": 820,
+    "overflow": 0,
+    "checks": 29,
+    "review": [],
+    "violations": []
+  },
+  "dashboard-1280": {
+    "width": 1280,
+    "overflow": 0,
+    "checks": 30,
+    "review": [],
+    "violations": []
+  },
+  "dashboard-1440": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 30,
+    "review": [],
+    "violations": []
+  },
+  "listing": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 27,
+    "review": [],
+    "violations": []
+  },
+  "reports": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 29,
+    "review": [],
+    "violations": []
+  },
+  "reports-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 28,
+    "review": [],
+    "violations": []
+  },
+  "notifications": {
+    "width": 1440,
+    "overflow": 0,
+    "checks": 26,
+    "review": [],
+    "violations": []
+  },
+  "notifications-390": {
+    "width": 390,
+    "overflow": 0,
+    "checks": 25,
+    "review": [],
+    "violations": []
+  }
+}

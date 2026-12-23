@@ -84,3 +84,7 @@ Node 22.24.0 Linux loopback with synthetic sign-ins passed full 14 stages and th
 ### Database closure • source 8f5e4c2 plus recovery test
 
 15 passing database results including the parent suite. Restored fresh isolated PGlite from an in-memory snapshot and compared fixture identity links, private object metadata, audit count, ledger, financial guards and anonymous denial. Both PostgreSQL races passed again with the transaction-wrapped migration. Development anonymous reads denied and Auth settings passed. No live mail or privileged hosted changes. New read-only scripts/staging-finance-check.sql returns guard state and violation counts.
+
+### Final UI regression • application 8f5e4c2
+
+17/17 isolated browser tests passed. 22 matched pairs plus eight extra after views, including 390px workflows. 29 stable-state axe scans clean with zero document overflow. Inspected loading, success, mobile navigation and forms, approval, detail and dashboard captures. Lint and typecheck passed, npm audit zero. Keep interface freeze pending hosted gates. Historical evidence and source application remain separate.
