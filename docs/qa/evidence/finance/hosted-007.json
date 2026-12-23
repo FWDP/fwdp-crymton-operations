@@ -1,0 +1,18 @@
+{
+  "source": "Transcribed from two inline SQL Editor screenshots of one result row. First shows PASS and both rejection fields. Second shows the overlapping rejection fields and full positive checks. Original image files not mounted.",
+  "project": "gfxnotuborjctcgrbiua",
+  "revision": "9cf39a14c52ffe0125ff7071e8ff34196dd8c730",
+  "attribution": "Project and revision supplied by operator. Script digest computed from Git checkout. No execution timestamp shown.",
+  "script": "scripts/staging-007-proof.sql",
+  "sha256": "30041d8bf6fb45d936ec5ee5ef89681c88f595e0de5490e035b0294a5c5561e3",
+  "result": {
+    "enforcement_and_rollback": "PASS",
+    "p1001": "40.01 / 40, 5.01 / 5 and 0.01 / 0 rejected",
+    "p1002": "100.01 / 100 and 90.01 / 90 rejected",
+    "positive_checks": "15 + 25 released, closed, 100 and 89.99 converted, settled, attributed"
+  },
+  "closed": [
+    "D09",
+    "D10"
+  ]
+}

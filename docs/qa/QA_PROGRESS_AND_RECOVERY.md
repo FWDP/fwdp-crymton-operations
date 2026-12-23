@@ -139,3 +139,7 @@ Verified the ZIP CRC, exact seven-entry list, revision, ten passing stages, matc
 ### Extended boundary tests and evidence update
 
 Archive committed at aafdbd8. The extended rollback script passed in the private native PostgreSQL cluster, including partial approval, discounted order, cumulative releases, both lock races and negative control. Both updated workbooks reopened, all evidence references resolved and 14 regression financial differences recomputed as zero. No application, schema, runner or UI changes from the verified SHA. Development sessions are unavailable here. Next step is the single private session in MAC_HOSTED_QA.md. Use the extended script, capture P1001 ×3 and P1002 ×2 and keep any unobserved checks pending. No more ZIP upload required.
+
+### Hosted financial clearance • 9cf39a1
+
+Two overlapping SQL Editor screenshots verified as one PASS row. Preserved the exact transcript, provenance and repository SQL digest in evidence/finance/hosted-007.json. D09 and D10 closed on development. Positive cases, three P1001 and two P1002 exceptions, stored attribution and rollback verified. Do not rerun 007, the financial fixtures or the six-role regression. Pending private Auth edge checks are separate.
