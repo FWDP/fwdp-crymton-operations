@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto'
+import { gzipSync, gunzipSync } from 'node:zlib'
 import { PGlite } from '@electric-sql/pglite'
 import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 const db = new PGlite()
+const privateObjects = new Map()
+const checksum = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const ids = Array.from({ length: 5 }, () => crypto.randomUUID())
 const query = async (sql, args = []) => (await db.query(sql, args)).rows
 const login = (i) =>
@@ -228,9 +232,12 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
         detail: 'Transport',
         due: '2026-07-01',
       })
-      await query("insert into storage.objects values($1,'evidence')", [
-        b + '/' + crypto.randomUUID() + '.pdf',
-      ])
+      const pdf = b + '/' + crypto.randomUUID() + '.pdf'
+      await query("insert into storage.objects values($1,'evidence')", [pdf])
+      privateObjects.set(
+        pdf,
+        Buffer.from('%PDF-1.4\n% synthetic expense fixture\n%%EOF'),
+      )
       await act(b, 'submit')
       await login(4)
       assert.equal((await query('select * from storage.objects')).length, 0)
@@ -531,6 +538,13 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
       const upload = (name) =>
         query("insert into storage.objects values($1,'evidence')", [name])
       await upload(path)
+      privateObjects.set(
+        path,
+        Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+          'base64',
+        ),
+      )
       await assert.rejects(
         upload(request + '/' + crypto.randomUUID() + '.exe'),
         /row-level security/,
@@ -605,7 +619,7 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
     },
   )
   await t.test(
-    'isolated snapshot round trip for fixture identities, object metadata and balances',
+    'isolated restore of identity links, private fixture bytes, role restrictions and ledger',
     async () => {
       await db.exec('reset role')
       const check = readFileSync('scripts/staging-finance-check.sql', 'utf8')
@@ -629,11 +643,46 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
           original[0].ledger.length &&
           original[0].events,
       )
+      const links =
+        'select u.id,p.role,p.active from auth.users u join profiles p on p.id=u.id order by u.id'
+      const identities = await query(links)
+      const hashes = new Map(
+        [...privateObjects].map(([key, value]) => [key, checksum(value)]),
+      )
+      const archive = gzipSync(
+        JSON.stringify(
+          [...privateObjects].map(([key, value]) => [
+            key,
+            value.toString('base64'),
+          ]),
+        ),
+      )
       const snapshot = await db.dumpDataDir()
       const isolated = new PGlite({ loadDataDir: snapshot })
       try {
         assert.deepEqual((await isolated.query(sql)).rows, original)
         assert.deepEqual((await isolated.query(check)).rows, await query(check))
+        assert.deepEqual((await isolated.query(links)).rows, identities)
+        const restored = new Map(JSON.parse(gunzipSync(archive).toString()))
+        assert.equal(restored.size, 2)
+        for (const i of [1, 3]) {
+          await isolated.exec(
+            "set role authenticated; set request.jwt.claim.sub='" +
+              ids[i] +
+              "'",
+          )
+          const visible = (
+            await isolated.query(
+              "select name from storage.objects where bucket_id='evidence' order by name",
+            )
+          ).rows.map((r) => r.name)
+          assert.deepEqual(visible, i === 1 ? original[0].objects : [])
+          for (const key of visible)
+            assert.equal(
+              checksum(Buffer.from(restored.get(key), 'base64')),
+              hashes.get(key),
+            )
+        }
         await isolated.exec('set role anon')
         await assert.rejects(
           isolated.query('select * from records'),

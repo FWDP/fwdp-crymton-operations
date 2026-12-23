@@ -1,3 +1,4 @@
+import { proveLimits } from './limits-proof.mjs'
 // Run with pg installed and PostgreSQL binaries on PATH. Only a new,
 // private Unix socket cluster is used. No external connection string.
 import assert from 'node:assert/strict'
@@ -150,6 +151,7 @@ try {
   console.log(
     'PASS Partial release 40. Concurrent return 6 waited for expense 35 then failed. Return 5 accepted.',
   )
+  await proveLimits(a)
 } finally {
   await Promise.allSettled(clients.map((c) => c.end()))
   run('pg_ctl', '-w', 'stop')

@@ -1,0 +1,24 @@
+▶ migrations, RLS and transaction lifecycle
+  ✔ budget review, release, reconciliation and visibility (76.351678ms)
+  ✔ purchasing and single conversion (30.392821ms)
+  ✔ issued invoices and payment caps (27.894967ms)
+  ✔ rename, subcontractor cost limits, billing and partial payment (24.996058ms)
+  ✔ restricted evidence, rejection, inbox and mock outbox idempotency (84.987049ms)
+  ✔ project progress enforces membership, roles, revision checks and audit attribution (21.07912ms)
+  ✔ direct project editor also validates completion and keeps progress history (7.846656ms)
+  ✔ all application tables have RLS, anon has no table or RPC privileges (22.282169ms)
+  ✔ purchasing cannot read or change financial records or grant privileges (18.022236ms)
+  ✔ accounting sees assigned PO summaries without request, supplier or item access (12.727379ms)
+  ✔ unrelated permissive Storage policies cannot widen private evidence access (22.089284ms)
+  ✔ administrator cannot approve own budget or archive linked customer (12.285902ms)
+  ✔ management and project staff cannot promote themselves or post collections (19.834585ms)
+  ✔ isolated restore of identity links, private fixture bytes, role restrictions and ledger (1404.217195ms)
+✔ migrations, RLS and transaction lifecycle (6039.350286ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6233.167685

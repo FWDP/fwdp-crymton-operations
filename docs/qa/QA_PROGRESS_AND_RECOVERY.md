@@ -106,3 +106,11 @@ Final 8f5e4c2 application passed both runner modes under Node 22 on loopback, de
 ### Deployment and evidence closure
 
 682fa4865e12fc844b55abafb3ed758de9840e59 pushed to feature only. Main remained 112227a. GitHub Vercel success 7TBgfGKRGQZ28G3eeH3x9NKmEBaa, protected alias redirected to login. Updated both workbooks with separate current sheets and retained historical cells. Integrity, paths, counts and 14 zero-difference formulas verified. This documentation-only successor should be checked via GitHub status for HEAD. Next resume at the current decision above. No further local suite rerun needed absent changes. UAT and interface freeze still on hold.
+
+### Post-007 resumption • 0d0a881
+
+Operator confirmed QA2b72a091c621 at 0d0a881 (10/10 read-only), seven matching migrations, installed guard and zero overdrawn, excess approval or unbalanced closed counts. Only the earlier QA50ae9ac5da98 ZIP was available for inspection. No pending migration. Preserve the original records. Next verify exact P1001 and P1002 enforcement with temporary transactions.
+
+### Enforcement and recovery verified locally
+
+Ran scripts/staging-007-proof.sql with authenticated database roles inside a disposable PostgreSQL 17.12 cluster. Exact-limit success, one-cent overages, no partial conversion, stored attribution, submitted returns, resubmission, rejection and settlement passed. The isolated negative control detected a missing guard and both concurrency races passed. All 14 database subtests plus parent passed, including restored identity links, sidecar fixture byte hashes and restored owner versus Purchasing access. Targeted ESLint clean. No application or migration files changed. Hosted proof still requires authorized SQL Editor.
