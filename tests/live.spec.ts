@@ -288,6 +288,15 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     await signIn(p, name)
     return p
   }
+  const shot=async(p:Page,key:string)=>{
+    const phase=process.env.UI_CAPTURE
+    if(!['before','after'].includes(phase||''))return
+    expect(new URL(p.url()).hostname).toBe('127.0.0.1')
+    await p.evaluate(()=>document.fonts.ready)
+    await p.screenshot({path:'docs/qa/evidence/ui/'+phase+'/'+key+'.png',animations:'disabled'})
+  }
+  await admin.goto('/')
+  await shot(admin,'login')
   await signIn(admin, 'admin')
   const click = (p: Page, name: string) =>
     p.getByRole('button', { name, exact: true }).click()
@@ -316,9 +325,18 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
         )
       } else await field.fill(value)
     }
+    if(kind==='projects')await shot(p,'creation')
+    if(kind==='clients'&&process.env.UI_CAPTURE){
+      await p.route('**/clients',async route=>{
+        if(route.request().method()==='POST')await new Promise(resolve=>setTimeout(resolve,1400))
+        await route.continue()
+      })
+    }
     await click(p, 'Save record')
+    if(kind==='clients'&&process.env.UI_CAPTURE)await shot(p,'loading')
     const link = p.getByRole('link', { name: ref }).first()
     await expect(link, ref).toBeVisible()
+    if(kind==='clients')await shot(p,'success')
     const url = (await link.getAttribute('href'))!
     await p.goto(url)
     return url
@@ -330,6 +348,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     )
   }
   await admin.goto('/users')
+  await shot(admin,'users')
   await admin.getByPlaceholder('Full name').fill('QA invitation')
   await admin.getByPlaceholder('Email').fill('invited@example.invalid')
   await click(admin, 'invite')
@@ -351,6 +370,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   })
   const site = await other('site')
   expect((await site.goto(project))?.status()).toBe(404)
+  await shot(site,'denied')
   await admin.goto('/users')
   for (const name of ['site', 'buyer', 'finance', 'staff']) {
     const panel = admin.locator('details').filter({
@@ -365,6 +385,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     await panel.getByText('Assign project').click()
     await expect(panel.getByText('revoke')).toBeVisible()
   }
+  await shot(admin,'assignment')
   expect((await site.goto(project))?.status()).toBe(200)
   const manager = await other('management'),
     buyer = await other('buyer'),
@@ -382,6 +403,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   })
   await act(site, 'submit')
   await manager.goto(request)
+  await shot(manager,'purchase-approval')
   await act(manager, 'approve')
   await create(buyer, 'purchase-orders', 'QA-Materials', {
     ...scope,
@@ -427,6 +449,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   }
   await upload('invalid')
   await expect(staff.getByText(/Upload failed/)).toBeVisible()
+  await shot(staff,'attachment-error')
   await upload('%PDF-fixture')
   const path = (await staff
     .getByText('Download document 1')
@@ -436,6 +459,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await act(staff, 'submit')
   await manager.goto(budget)
   await manager.getByLabel('Approved PHP').fill('22000')
+  await shot(manager,'budget-approval')
   await act(manager, 'approve')
   const funds = { ...scope, parent: '#QA-Travel' }
   await create(finance, 'releases', 'QA-Advance', { ...funds, amount: '22000' })
@@ -445,6 +469,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await finance.goto(budget)
   await click(finance, 'close')
   await expect(finance.getByText(/Could not save/)).toBeVisible()
+  await shot(finance,'close-error')
   await create(finance, 'returns', 'QA-Refund', { ...funds, amount: '2000' })
   await finance.goto(budget)
   await act(finance, 'close')
@@ -469,6 +494,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await expect(
     finance.getByText(/Outstanding ₱95,000.00/).first(),
   ).toBeVisible()
+  await shot(finance,'accounting')
   await finance.goto(project)
   for (const width of [390, 820, 1440]) {
     await finance.setViewportSize({ width, height: 900 })
@@ -483,13 +509,24 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
         Array.from(document.images).every((i) => i.naturalWidth > 0),
       ),
     ).toBeTruthy()
+    await shot(finance,'detail-'+width)
     if (process.env.QA_EVIDENCE === '1')
       await finance.screenshot({
         path: 'docs/qa/evidence/project-' + width + '.png',
         fullPage: true,
       })
   }
+  if(process.env.UI_CAPTURE){
+    for(const width of [390,820,1280,1440]){
+      await admin.setViewportSize({width,height:900})
+      await admin.goto('/')
+      await shot(admin,'dashboard-'+width)
+    }
+    await admin.goto('/projects')
+    await shot(admin,'listing')
+  }
   await finance.goto('/reports')
+  await shot(finance,'reports')
   await finance.getByRole('searchbox').fill('QA-Orchid')
   const download = finance.waitForEvent('download')
   await click(finance, 'Excel')
@@ -520,6 +557,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await expect(
     staff.getByText('Mark read', { exact: true }).first(),
   ).toBeVisible()
+  await shot(staff,'notifications')
   await click(staff, 'Mark all as read')
   await expect(staff.getByText('Mark read', { exact: true })).toHaveCount(0)
   await admin.goto('/users')

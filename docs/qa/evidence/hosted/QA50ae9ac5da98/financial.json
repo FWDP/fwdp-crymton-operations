@@ -1,0 +1,15 @@
+{
+  "contract": 350000,
+  "materials": 120000,
+  "subcontract": 60000,
+  "requested": 25000,
+  "approved": 22000,
+  "released": 22000,
+  "spent": 20000,
+  "returned": 2000,
+  "billing": 350000,
+  "collected": 255000,
+  "outstanding": 95000,
+  "cost": 200000,
+  "profit": 150000
+}

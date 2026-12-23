@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>CRYMTON hosted QA</title><style>body{max-width:920px;margin:3em auto;font:16px system-ui;color:#012133}td{padding:8px;border-bottom:1px solid #ddd}.PASS{color:teal}.FAIL{color:firebrick}img{max-width:100%}</style><h1>CRYMTON hosted QA · QA50ae9ac5da98</h1><p>50f33ca6a00900ac26fcc76058b174ac4b8c42ae · operator confirmed · 2026-12-23T08:20:45.061Z</p><p>Internal only. Manual review required. RUNNING indicates incomplete work.</p><table><tr><td>QA-35 Preview health and dashboard</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-36 Disposable invitation and activation</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-36 Recovery and logout</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-36 Role change, disable and reactivate</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-37 Six role sessions and direct URLs</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-37 Project grants and scope</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-38 Purchasing and single conversion</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-38 Subcontract and partial settlement</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-37 Private receipt and denial</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-38 Approval, release, expenses and return</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-38 Billing, competing payments and duplicates</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-38 Accounting, Excel and CSV</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-39 Inbox and read state</td><td class="PASS">PASS</td><td></td></tr><tr><td>QA-37 Audit visibility and access revocation</td><td class="PASS">PASS</td><td></td></tr></table><h2>Observed PHP</h2><pre>{
+  "contract": 350000,
+  "materials": 120000,
+  "subcontract": 60000,
+  "requested": 25000,
+  "approved": 22000,
+  "released": 22000,
+  "spent": 20000,
+  "returned": 2000,
+  "billing": 350000,
+  "collected": 255000,
+  "outstanding": 95000,
+  "cost": 200000,
+  "profit": 150000
+}</pre><h2>Human verification</h2><p>QA-35 Confirm deployed Git SHA, development project, disabled business delivery and Vercel team access.</p><p>QA-36 Privately verify invitation and recovery mail, expired and reused codes, old password refusal, refresh after expiry and MFA if enabled.</p><p>QA-37 Check authenticated REST and RPC policies with authorized development sessions, audit immutability and attribution against stored rows. Review the disposable account after interruption.</p><p>QA-38 Review true database lock timing, printed totals, partial releases, overspend policy, variance approvals and additional acceptance cases in MAC_HOSTED_QA.md.</p><p>QA-39 Confirm reminder scheduling, deduplication and provider outage handling in isolation. Live business email remains deferred pending separate approval.</p><p>QA-40 Obtain separate isolated restore evidence for Auth, private files and balances, business, security and recovery sign-offs. Never restore over staging.</p><h3>budget.png</h3><img src="budget.png"><h3>invoice.png</h3><img src="invoice.png"><h3>project.png</h3><img src="project.png">
