@@ -129,3 +129,7 @@ Ran scripts/staging-007-proof.sql with authenticated database roles inside a dis
 ### Operator handoff • proof commit 3a346b8
 
 Updated gate and defect sheets without replacing historical results. Both archives, evidence paths and 14 formula references checked. No pending 007 installation. Prior Vercel deployment B32NJJCA3yrmAqFzzSBeSpf6B1eq succeeded. Follow MAC_HOSTED_QA.md once, recording the new deployment SHA and explicit PASS row or failure phase. Confirm authenticated API denials and remaining session checks before signing off. No new application revision, migration or full-run replay required. Track this evidence-only successor via GitHub commit status.
+
+### QA2b72a091c621 archive received
+
+Verified the ZIP CRC, exact seven-entry list, revision, ten passing stages, matching HTML and JSON, manual checklist, all three screenshots and unchanged financial totals. Archive SHA-256 206de8005030d717d706c3a9304930f38ca3561f1a87550ca4b350597bfab953. Read-only coverage is complete for this run. The archive contains no hosted write test. No new invitation or six-session rerun needed.
