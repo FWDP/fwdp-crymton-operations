@@ -164,3 +164,6 @@ vite.config.ts.timestamp-*
 # Supabase CLI project link and local state
 supabase/.temp/
 supabase/.branches/
+
+# Private Mac hosted QA progress and sanitized exports
+/.crymton-qa/

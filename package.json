@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:db": "node --test tests/database.mjs",
+    "qa:hosted": "node scripts/hosted/run.mjs",
     "test:isolated": "sh tests/isolated.sh"
   },
   "repository": {

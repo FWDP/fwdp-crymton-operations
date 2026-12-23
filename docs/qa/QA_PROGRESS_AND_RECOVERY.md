@@ -52,3 +52,11 @@ npm run build
 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm test
 NODE_USE_ENV_PROXY=1 node scripts/check-supabase.mjs
 ```
+
+## Mac automation checkpoint
+
+Preserved local evidence commits b651fe7 and 9f033f7 above application checkpoint eda115d. Use [Mac Playwright setup](MAC_PLAYWRIGHT.md) for the protected Preview. Run `npm run qa:hosted` from the updated clone. The same command resumes the last run for that revision. Keep private progress on the Mac and return only the inspected evidence.zip.
+
+A temporary loopback rehearsal of the new workflow on Linux with Node 22.24.0, Chromium, the local application and synthetic Auth, Storage and database fixtures exercised all 14 automated stages. Sign-in prompts were simulated. A resume rehearsal reran the two session gates and skipped completed business steps. The archive exclusion test passed, including a private marker, and the archive contained only four report files and three cropped images. Targeted lint and the normal production build passed. No native Mac or hosted authentication was performed. The hosted configuration is fixed to the protected alias and has no fixture mode.
+
+Historical results remain 35 passed, 0 failed, 6 blocked, eight corrected findings. Check the new deployment source SHA in Vercel. QA-40, privileged checks and manual acceptance items stay pending regardless of automated exit status.
