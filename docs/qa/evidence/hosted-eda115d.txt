@@ -1,0 +1,18 @@
+2026-12-23 UTC | Cloud hosted QA retry
+FWDP/fwdp-crymton-operations feature/crymton-production-v1
+Clean local and remote HEAD eda115dea894790d0559ebb28ee6443806c99d0b
+GitHub Vercel status success. Deployment ARg4tig7hdLFW93qCMhjqrLYPLn3
+Check-run alias fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app
+Latest published Cloud policy active. Exact alias listed in effective hosts.
+First two attempts CONNECT 403. Subsequent HTTPS requests reached protection.
+GET /             CONNECT 200  HTTP/2 302  vercel.com/sso-api
+GET /api/health   CONNECT 200  HTTP/2 302  vercel.com/sso-api
+GET /users        CONNECT 200  HTTP/2 302  vercel.com/sso-api
+GET /accounting   CONNECT 200  HTTP/2 302  vercel.com/sso-api
+Follow first redirect from / twice, including escalated retry. Both CONNECT 403 at vercel.com, no SSO origin response.
+Managed browser initialization failed twice before page inspection.
+No authenticated deployment revision observed. No CRYMTON responses, health result or application database errors observable.
+Read-only development Supabase probe (scripts/check-supabase.mjs)
+PASS Auth settings reachable. Email enabled, signup and anonymous sign-in disabled.
+PASS anonymous SELECT denied (42501) for profiles, records and project_updates with limit=0.
+No protected session, synthetic writes, email delivery, restore or migrations attempted.

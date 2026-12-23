@@ -1,5 +1,17 @@
 # CRYMTON staging validation
 
+## Hosted retry · 2026-12-23 UTC
+
+**NOT READY FOR CLIENT UAT.** Local and remote feature HEAD matched `eda115dea894790d0559ebb28ee6443806c99d0b` with a clean initial tree. GitHub reported [Vercel success](https://vercel.com/gengineerings-projects/fwdp-crymton-operations/ARg4tig7hdLFW93qCMhjqrLYPLn3) for this SHA and linked the tested branch alias. The protected application revision could not be independently confirmed.
+
+The active allowlist included the exact alias. After two initial tunnel denials, HTTPS reached Vercel protection on all four routes. Each returned 302 to vercel.com/sso-api. Both attempts to follow the redirect stopped at proxy CONNECT 403. Managed browser initialization also failed. No application login, health response or authenticated database operation was observed. The separate read-only development Supabase checks passed again.
+
+B01 remains open at the SSO step. QA-35 through QA-40 remain blocked or deferred. The accepted 35 passes, zero failures and eight corrected findings are unchanged. No new application defect established. No hosted writes, email sends, restore, migrations or local regression reruns.
+
+Allow HTTPS to `vercel.com` for authorized SSO or follow the [Mac testing procedure](MAC_HOSTED_QA.md). Keep protection enabled. See [sanitized evidence](evidence/hosted-eda115d.txt).
+
+## Earlier checkpoint
+
 **Blocked for authenticated testing.** The reviewed baseline was fa270b5. The application changes are in 9379436 with additional tests in a7acf03 and dependency remediation in 8d60bc4.
 
 ## Verified from Cloud
@@ -15,7 +27,7 @@ All six migrations applied with zero validation findings, an activated administr
 
 ## Resume securely
 
-1. Allow HTTPS on port 443 to the [feature preview](https://fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app/) in Cloud. Confirm the branch alias still points to the QA commit or its evidence-only successor. Keep Vercel protection enabled. Use an authorized browser session, completing SSO privately.
+1. After Vercel SSO is reachable, open the [feature preview](https://fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app/) in Cloud. Confirm the branch alias still points to the QA commit or its evidence-only successor. Keep Vercel protection enabled. Use an authorized browser session, completing SSO privately.
 2. In Vercel Preview scope verify APP_URL matches the exact protected origin, NEXT_PUBLIC_SUPABASE_URL points to the development project, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is its public key and SUPABASE_SECRET_KEY is available only on the server. Keep EMAIL_MODE disabled. Check the Supabase Auth redirect allowlist includes the exact preview /confirm URL and invitation and recovery templates support code entry. Never put secrets, cookies or codes into QA records.
 3. Use a controlled administrator and five synthetic role identities with approved noncorporate test inboxes. Use a separate disposable identity for invitation, expiry, reset, role change and disable/reactivate checks. Complete sensitive sign-in steps privately. Do not invite employees. Use the same synthetic project with a unique run suffix and a second unassigned project.
 4. Repeat the role matrix in the internal report against the preview, including direct URLs, authenticated API denials, RPCs, cross-project document access and immediate revocation. Verify real file byte integrity, signed-out denial, session refresh, recovery, duplicate prevention and audit attribution.

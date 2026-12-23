@@ -1,5 +1,17 @@
 # QA progress and recovery
 
+## Hosted retry · 2026-12-23 UTC
+
+**NOT READY FOR CLIENT UAT.** Local and remote feature HEAD matched `eda115dea894790d0559ebb28ee6443806c99d0b` with a clean initial tree. GitHub reported [Vercel success](https://vercel.com/gengineerings-projects/fwdp-crymton-operations/ARg4tig7hdLFW93qCMhjqrLYPLn3) for this SHA and linked the tested branch alias. The protected application revision could not be independently confirmed.
+
+The active allowlist included the exact alias. After two initial tunnel denials, HTTPS reached Vercel protection on all four routes. Each returned 302 to vercel.com/sso-api. Both attempts to follow the redirect stopped at proxy CONNECT 403. Managed browser initialization also failed. No application login, health response or authenticated database operation was observed. The separate read-only development Supabase checks passed again.
+
+B01 remains open at the SSO step. QA-35 through QA-40 remain blocked or deferred. The accepted 35 passes, zero failures and eight corrected findings are unchanged. No new application defect established. No hosted writes, email sends, restore, migrations or local regression reruns.
+
+Allow HTTPS to `vercel.com` for authorized SSO or follow the [Mac testing procedure](MAC_HOSTED_QA.md). Keep protection enabled. See [sanitized evidence](evidence/hosted-eda115d.txt).
+
+## Earlier checkpoint
+
 Branch `feature/crymton-production-v1` in FWDP/fwdp-crymton-operations. The final evidence commit adds only docs/qa. Resolve its full hash with `git log -1 --format=%H -- docs/qa/QA_PROGRESS_AND_RECOVERY.md`.
 
 | Checkpoint | Work and evidence |
@@ -14,7 +26,7 @@ Branch `feature/crymton-production-v1` in FWDP/fwdp-crymton-operations. The fina
 ## Resume
 
 1. Read the [report](FWDP_Internal_QA_Report.md) and [staging checks](CRYMTON_Staging_Validation_Report.md). Verify branch and tree with the commands below. Preserve uncommitted changes. Use the code SHA above in a separate worktree if a comparison is needed.
-2. Resolve the Preview network and protected-session blocker. Retest hosted flows only with authorized fictional accounts. Record the actual deployment revision. Leave business delivery disabled and do not rerun hosted migrations.
+2. Resolve the Vercel SSO network and protected-session blocker. Retest hosted flows only with authorized fictional accounts. Record the actual deployment revision. Leave business delivery disabled and do not rerun hosted migrations.
 3. Reproduce locally when a change requires regression. Use Node 24, installed project dependencies, Chromium and free loopback ports 3000 and 55431. Omit QA_EVIDENCE to preserve captured screenshots. The isolated run starts fresh in-memory data. The optional locking check requires PostgreSQL 17 initdb and pg_ctl on PATH and the pg driver on NODE_PATH. It uses a private temporary Unix socket and stops its local cluster on completion.
 4. Update both workbooks and the gate after hosted verification. Keep client materials on hold pending approval. For a regression, compare against fa270b5 and prepare a reviewed feature-branch revert of the affected change. No hosted database rollback is needed for this checkpoint.
 
