@@ -1,0 +1,4 @@
+Local Chromium rehearsal only. Next production build with isolated protocol fixture and synthetic role label.
+Three generic invalid-input flows reached the expected alert. Controlled current login, Menu keyboard toggle, Accounting denial, 125-second wait, Dashboard revisit, logout and fresh protected navigation passed.
+Fixture session duration exceeded the simulated wait. This verifies runner control flow only. No real provider code lifecycle, MFA, token renewal or HTTP bearer test credit.
+Targeted ESLint passed. Two hosted reporter tests passed.

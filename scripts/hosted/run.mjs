@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { release } from 'node:os'
 import { channel, launch } from '../../playwright.hosted.config.mjs'
 import { openRun } from './report.mjs'
+import { security } from './security.mjs'
 import { exercise } from './workflow.mjs'
 
 process.umask(0o077)
@@ -20,9 +21,13 @@ async function main() {
   const flags = process.argv.slice(2)
   if (
     flags.length > 1 ||
-    flags.some((f) => !['--new', '--preflight', '--regression'].includes(f))
+    flags.some(
+      (f) =>
+        !['--new', '--preflight', '--regression', '--security'].includes(f),
+    )
   )
     throw Error()
+  const privateCheck = flags.includes('--security')
   const regression = flags.includes('--regression')
   if (!['chrome', 'chromium'].includes(channel)) throw Error()
   if (
@@ -70,12 +75,18 @@ async function main() {
   )
   if (
     (await ask(
-      regression
-        ? 'Read-only regression of QA50ae9ac5da98. Enter the first 12 characters of the verified Preview SHA.'
-        : 'Enter the first 12 characters of the deployed SHA to authorize synthetic writes, or Ctrl-C to stop.',
+      privateCheck
+        ? 'Disposable Auth checks only. Enter the first 12 characters of the verified Preview SHA.'
+        : regression
+          ? 'Read-only regression of QA50ae9ac5da98. Enter the first 12 characters of the verified Preview SHA.'
+          : 'Enter the first 12 characters of the deployed SHA to authorize synthetic writes, or Ctrl-C to stop.',
     )) !== revision.slice(0, 12)
   )
     throw Error()
+  if (privateCheck) {
+    if (!(await security(browser, ask, revision))) process.exitCode = 1
+    return
+  }
   const run = openRun(
     resolve('.crymton-qa', regression ? 'regression/' + revision : '.'),
     revision,

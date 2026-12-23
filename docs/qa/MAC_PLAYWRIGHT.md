@@ -4,7 +4,7 @@ QA2b72a091c621 passed 10/10 per verified ZIP. Do not repeat by default. Use [the
 
 Run from your existing Git checkout. This Playwright Library runner has its own headed Chromium configuration and reporter. It never starts a local server or imports the fixture. The only application origin is the [protected feature Preview](https://fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app/). Authentication may redirect through Vercel and your identity provider. No automation bypass, database key or .env file is required.
 
-## Current run • read-only hosted regression
+## Completed run • read-only hosted regression
 
 Use the original six controlled accounts and QA50ae9ac5da98 records. Do not start a new full run. These steps keep the old progress folder untouched. Quit any other QA run. Start inside your existing private clone. If the old Chrome workaround is your only local edit, inspect it with `git diff -- playwright.hosted.config.mjs` and preserve it with `git stash push -m "Local Chrome workaround" -- playwright.hosted.config.mjs`. Leave it stashed. If there are other edits, use a clean worktree or save them before updating. Never stash or commit private progress files.
 

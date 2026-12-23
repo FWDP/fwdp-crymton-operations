@@ -13,6 +13,6 @@
     "over_approval": 0,
     "unbalanced_closed": 0
   },
-  "hosted_enforcement_proof": "PENDING",
+  "hosted_enforcement_proof": "PASS in a separate SQL Editor run at 9cf39a1, see evidence/finance/hosted-007.json",
   "archive_sha256": "206de8005030d717d706c3a9304930f38ca3561f1a87550ca4b350597bfab953"
 }

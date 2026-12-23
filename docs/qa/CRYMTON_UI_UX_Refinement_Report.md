@@ -1,8 +1,8 @@
 # CRYMTON • Internal interface review
 
-Verified all ten stages in the [hosted regression ZIP results](evidence/hosted/QA2b72a091c621/results.json) at 0d0a881. The three crops show readable financial figures. They do not establish physical print pagination or assistive technology behavior. Application source remains unchanged. Preserve the existing screenshots and automated accessibility evidence. Final manual review and hosted financial enforcement remain pending.
+Verified all ten stages in the [hosted regression ZIP results](evidence/hosted/QA2b72a091c621/results.json) at 0d0a881. The three crops show readable financial figures. They do not establish physical print pagination or assistive technology behavior. Application source remains unchanged. Hosted financial enforcement passed. The [frozen interface](evidence/ui/freeze.json) at 9cf39a14c52ffe0125ff7071e8ff34196dd8c730 matches the tested application and hosted source. Reopen visual verification for affected components if these inputs change. Private security checks remain separate.
 
-Application 8f5e4c2 compared with 50f33ca. Design freeze pending authenticated Preview regression. The [isolated test](../../tests/live.spec.ts) used the actual Next application, local protocols, Chromium and fictional data. Server latency was introduced only for the loading capture. Screenshots show different workflow instants and generated fixture IDs. These are qualitative comparisons, not pixel equality tests.
+Application 8f5e4c2 compared with 50f33ca. The final comparison uses the existing verified evidence. The [isolated test](../../tests/live.spec.ts) used the actual Next application, local protocols, Chromium and fictional data. Server latency was introduced only for the loading capture. Screenshots show different workflow instants and generated fixture IDs. These are qualitative comparisons, not pixel equality tests.
 
 | Employee task | Change | Before | After |
 |---|---|---|---|
