@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 test('protected workspace and excluded modules', async ({ page, request }) => {
   for (const route of [
@@ -237,7 +238,8 @@ for (const [login, denied] of [
 }
 
 import type { Page } from '@playwright/test'
-import * as XLSX from 'xlsx'
+import write from 'write-excel-file/node'
+import { readSheet } from 'read-excel-file/node'
 
 async function signIn(p: Page, name: string) {
   await p.goto('/')
@@ -491,9 +493,9 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await finance.getByRole('searchbox').fill('QA-Orchid')
   const download = finance.waitForEvent('download')
   await click(finance, 'Excel')
-  const book = XLSX.readFile(await (await download).path())
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
-    book.Sheets.CRYMTON,
+  const [headers, ...data] = await readSheet(await (await download).path())
+  const rows = data.map((row) =>
+    Object.fromEntries(headers.map((key, i) => [String(key), row[i]])),
   )
   expect(rows.find((r) => r.Reference === 'QA-Orchid')).toMatchObject({
     PHP: 350000,
@@ -503,6 +505,17 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   expect(rows.find((r) => r.Reference === 'QA-Invoice')).toMatchObject({
     'Outstanding (PHP)': 95000,
   })
+  const csvDownload = finance.waitForEvent('download')
+  await click(finance, 'CSV')
+  const csv = await readFile(await (await csvDownload).path(), 'utf8')
+  expect(
+    csv
+      .split('\n')
+      .find(
+        (r) =>
+          r.includes('QA-Orchid ·') || r.includes('"QA-Orchid","QA-Orchid"'),
+      ),
+  ).toContain('"200000","150000"')
   await staff.goto('/notifications')
   await expect(
     staff.getByText('Mark read', { exact: true }).first(),
@@ -581,7 +594,7 @@ test('mobile form, duplicate feedback, empty search and cancelled workbook previ
       'CCTV Systems',
       'Supply',
     ]
-    const sheet = XLSX.utils.aoa_to_sheet([
+    const sheet = write([
       [
         'Project reference',
         'Scope of works',
@@ -595,16 +608,13 @@ test('mobile form, duplicate feedback, empty search and cancelled workbook previ
       row,
       ...(duplicate ? [row] : []),
     ])
-    const book = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(book, sheet, 'Test')
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'preview.xlsx',
-        mimeType:
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
-      })
+
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'preview.xlsx',
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: await sheet.toBuffer(),
+    })
   }
   await upload(true)
   await expect(page.getByText(/missing or duplicate reference/)).toBeVisible()

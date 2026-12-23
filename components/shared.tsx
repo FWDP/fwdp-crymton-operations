@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { X, ChevronLeft, ChevronRight, Search, Download, Inbox } from 'lucide-react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, flexRender, type ColumnDef } from '@tanstack/react-table'
 import { Button } from './ui/button'
+import { workbook, csv } from '@/lib/download'
 import { href } from '@/lib/navigation'
 
 export function Badge({ children }: { children: string }) {
@@ -31,27 +32,9 @@ export function Modal({ title, children, onClose }: { title: string; children: R
   </dialog>
 }
 export async function spreadsheet(name: string, rows: object[], metadata?:Record<string,string>) {
-  const XLSX = await import('xlsx')
-  const book = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'Records')
-  if(metadata)XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet([metadata]),'Company')
-  XLSX.writeFile(book, name + '.xlsx')
+  await workbook(name, [{sheet:'Records',rows}, ...(metadata?[{sheet:'Company',rows:[metadata]}]:[])])
 }
-export function csv(name:string, rows:object[]) {
-  const keys = Object.keys(rows[0]??{})
-  const quote = (value:unknown) => {
-    const text = String(value??'')
-    const safe = typeof value==='string' && /^[=+@\-\t\r]/.test(text) ? "'"+text : text
-    return '"'+safe.replaceAll('"','""')+'"'
-  }
-  const lines=[keys.map(quote).join(','), ...rows.map(row=>Object.values(row).map(quote).join(','))]
-  const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}))
-  const link=document.createElement('a')
-  link.href=url
-  link.download=name+'.csv'
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1000)
-}
+export { csv } from '@/lib/download'
 export type Column<T> = { key: string; name: string; value: (row: T) => string | number; render?: (row: T) => React.ReactNode; numeric?: boolean }
 
 export function Table<T extends { id: string }>({ rows, columns, searchLabel = 'Search records', exportName, exportMetadata, onExport, compact = false }: { rows:T[]; columns:Column<T>[]; searchLabel?:string; exportName?:string; exportMetadata?:Record<string,string>; onExport?:(rows:T[])=>void; compact?:boolean }) {

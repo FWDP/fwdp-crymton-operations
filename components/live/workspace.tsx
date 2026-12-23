@@ -1,4 +1,5 @@
 'use client'
+import { workbook, csv } from '@/lib/download'
 import { Tasks } from './tasks'
 import { Guide } from './guide'
 import { ImportProjects } from './import'
@@ -321,21 +322,11 @@ export function Live({
       {r.reference} · {r.name}
     </a>
   )
-  async function download(csv: boolean) {
-    const x = await import('xlsx')
-    const sheet = x.utils.json_to_sheet(
-      rows.map((r) =>
-        Object.fromEntries(
-          Object.entries(report(r)).map(([k, v]) => [
-            k,
-            typeof v === 'string' && /^[\s]*[=+@-]/.test(v) ? "'" + v : v,
-          ]),
-        ),
-      ),
-    )
-    const book = x.utils.book_new()
-    x.utils.book_append_sheet(book, sheet, 'CRYMTON')
-    x.writeFile(book, 'CRYMTON-' + today() + (csv ? '.csv' : '.xlsx'))
+  async function download(asCsv: boolean) {
+    const name = 'CRYMTON-' + today()
+    const data = rows.map(report)
+    if (asCsv) return csv(name, data)
+    await workbook(name, [{ sheet: 'CRYMTON', rows: data }])
   }
   function actions(r: Row) {
     const own = r.owner_id === d.me.id,

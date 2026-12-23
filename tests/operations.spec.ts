@@ -180,22 +180,21 @@ test('reset restores the deterministic demo workspace', async ({page})=>{
 })
 
 test('project import previews duplicate rows before committing', async ({page})=>{
-  const XLSX=await import('xlsx')
-  function workbook(names:string[]) {
-    const book=XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([
+  const {default:write}=await import('write-excel-file/node')
+  async function workbook(names:string[]) {
+    const book=write([
       ['Project name','Client','Contract price'],
       ...names.map(name=>[name,'CLI-1',90000]),
-    ]),'Projects')
-    return { name:'project-import.xlsx', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer:Buffer.from(XLSX.write(book,{type:'buffer',bookType:'xlsx'})) }
+    ],{sheet:'Projects'})
+    return { name:'project-import.xlsx', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer:await book.toBuffer() }
   }
   await open(page,'/projects')
   await welcome(page)
   await button(page,'Import Excel').click()
-  await page.getByLabel('Excel workbook').setInputFiles(workbook(['Imported synthetic job','Imported synthetic job']))
+  await page.getByLabel('Excel workbook').setInputFiles(await workbook(['Imported synthetic job','Imported synthetic job']))
   await expect(page.getByText('Duplicate project name for this client.')).toBeVisible()
   await expect(button(page,'Import projects')).toBeDisabled()
-  await page.getByLabel('Excel workbook').setInputFiles(workbook(['Imported synthetic job']))
+  await page.getByLabel('Excel workbook').setInputFiles(await workbook(['Imported synthetic job']))
   await button(page,'Import projects').click()
   await expect(page.getByRole('status')).toContainText('1 projects imported')
   await page.getByLabel('Search projects').fill('Imported synthetic job')
