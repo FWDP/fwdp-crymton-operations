@@ -1,0 +1,1 @@
+Both XLSX archives verified. Original sheets identical by value. Hosted stages 14/14. All 14 formula references checked, independently computed differences zero. Evidence paths resolved.

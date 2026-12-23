@@ -1,5 +1,23 @@
 # CRYMTON staging validation
 
+## Current decision • 23 December 2026
+
+**NOT READY FOR CLIENT UAT.** No design freeze. The application at `8f5e4c28881dc6a69b3f1563cdcc824e48c21596` passed local regressions. GitHub reported [Vercel success for 682fa48](https://vercel.com/gengineerings-projects/fwdp-crymton-operations/7TBgfGKRGQZ28G3eeH3x9NKmEBaa). This report is a documentation successor. Verify the actual latest feature SHA against the alias before sign-in. Do not use the historical SHA for a new report.
+
+1. Follow [Mac read-only regression](MAC_PLAYWRIGHT.md) using the original six sessions in separate windows. Return only the inspected ZIP. The ten stages are unexecuted on the new hosted revision.
+2. Follow [finance and security follow-up](MAC_HOSTED_QA.md). Run read-only checks before requesting separate approval for 202612010007. Hosted history reported through 006. Two high financial integrity fixes remain unverified on staging. Hold hosted writes and UAT until approved, applied and verified.
+3. Complete the targeted synthetic guard checks, Auth edge cases, authenticated access verification, stored audit attribution and final visual review. Reconcile results against the deployed revision before clearing or freezing. Preserve old runs, never replay ambiguous postings and leave business mail disabled.
+
+### Current staging observations
+
+- [Deployment evidence](evidence/hosted/preview-682fa48.txt) records the GitHub Vercel success and protected HTTPS redirects. A 302 to vercel.com, then 307 and login 200 establish protection and SSO connectivity only. No authenticated application or database error can be inferred.
+- [Development read-only checks](evidence/security/hosted-anonymous.txt) confirmed the configured project URL matches gfxnotuborjctcgrbiua, public signup and anonymous login disabled, email authentication enabled and anonymous SELECT denied for profiles, records and project updates. This environment cannot attest to the private Preview variables. Verify them before opening the runner.
+- Only CodeQL was listed. No repository workflow or package script applying migrations was found. The operator confirmed main-only production, feature Preview deployment, no repository webhooks and disabled automatic Supabase deployment and branching. Organization webhooks were not independently visible. No production, main, hosted schema, QA data or mail changes were requested by the validation commands.
+- [Original hosted evidence](evidence/hosted/QA50ae9ac5da98/results.json) contains 14 passing stages including human-assisted activation. See the [current group assessment](FWDP_Internal_QA_Report.md). The updated workflow has no authenticated hosted results yet. Do not treat the prior successful development database validation as covering 007.
+
+## Historical checkpoints below
+
+
 ## SSO follow-up · 2026-12-23 07:01 UTC
 
 **NOT READY FOR CLIENT UAT.** The previous network denial is resolved. The protected Preview redirected to Vercel and the login page loaded over HTTPS. No additional denied hostname was observed. Cloud Chrome could not initialize the requested tab. An authorized operator must complete private sign-in on the Mac. The next identity-provider steps and CRYMTON session remain unverified.

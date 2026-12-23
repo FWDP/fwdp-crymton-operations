@@ -1,5 +1,15 @@
 # QA progress and recovery
 
+## Current decision • 23 December 2026
+
+**NOT READY FOR CLIENT UAT.** No design freeze. The application at `8f5e4c28881dc6a69b3f1563cdcc824e48c21596` passed local regressions. GitHub reported [Vercel success for 682fa48](https://vercel.com/gengineerings-projects/fwdp-crymton-operations/7TBgfGKRGQZ28G3eeH3x9NKmEBaa). This report is a documentation successor. Verify the actual latest feature SHA against the alias before sign-in. Do not use the historical SHA for a new report.
+
+1. Follow [Mac read-only regression](MAC_PLAYWRIGHT.md) using the original six sessions in separate windows. Return only the inspected ZIP. The ten stages are unexecuted on the new hosted revision.
+2. Follow [finance and security follow-up](MAC_HOSTED_QA.md). Run read-only checks before requesting separate approval for 202612010007. Hosted history reported through 006. Two high financial integrity fixes remain unverified on staging. Hold hosted writes and UAT until approved, applied and verified.
+3. Complete the targeted synthetic guard checks, Auth edge cases, authenticated access verification, stored audit attribution and final visual review. Reconcile results against the deployed revision before clearing or freezing. Preserve old runs, never replay ambiguous postings and leave business mail disabled.
+
+### History • latest milestones at end
+
 ## SSO follow-up · 2026-12-23 07:01 UTC
 
 **NOT READY FOR CLIENT UAT.** The previous network denial is resolved. The protected Preview redirected to Vercel and the login page loaded over HTTPS. No additional denied hostname was observed. Cloud Chrome could not initialize the requested tab. An authorized operator must complete private sign-in on the Mac. The next identity-provider steps and CRYMTON session remain unverified.
@@ -92,3 +102,7 @@ Node 22.24.0 Linux loopback with synthetic sign-ins passed full 14 stages and th
 ### Release checkpoint before Preview push
 
 Final 8f5e4c2 application passed both runner modes under Node 22 on loopback, default smoke (3 pass, 14 fixture-only skips), full demo 11/11, Phase 1 demo 12/12, build, lint and types. Mac instructions updated. Feature remote was 50f33ca, main 112227a, GitHub CodeQL only. No build migration hook found or new credential pattern hits. Using operator-confirmed Preview-only feature branch and disabled Supabase auto-deployment. Organization hooks remain independently unverified. Check exact pushed SHA and deployment status before any authentication.
+
+### Deployment and evidence closure
+
+682fa4865e12fc844b55abafb3ed758de9840e59 pushed to feature only. Main remained 112227a. GitHub Vercel success 7TBgfGKRGQZ28G3eeH3x9NKmEBaa, protected alias redirected to login. Updated both workbooks with separate current sheets and retained historical cells. Integrity, paths, counts and 14 zero-difference formulas verified. This documentation-only successor should be checked via GitHub status for HEAD. Next resume at the current decision above. No further local suite rerun needed absent changes. UAT and interface freeze still on hold.

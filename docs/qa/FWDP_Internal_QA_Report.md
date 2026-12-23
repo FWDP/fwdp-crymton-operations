@@ -1,5 +1,39 @@
 # FWDP internal QA | CRYMTON Phase 1
 
+## Current decision • 23 December 2026
+
+**NOT READY FOR CLIENT UAT.** No design freeze. The application at `8f5e4c28881dc6a69b3f1563cdcc824e48c21596` passed local regressions. GitHub reported [Vercel success for 682fa48](https://vercel.com/gengineerings-projects/fwdp-crymton-operations/7TBgfGKRGQZ28G3eeH3x9NKmEBaa). This report is a documentation successor. Verify the actual latest feature SHA against the alias before sign-in. Do not use the historical SHA for a new report.
+
+1. Follow [Mac read-only regression](MAC_PLAYWRIGHT.md) using the original six sessions in separate windows. Return only the inspected ZIP. The ten stages are unexecuted on the new hosted revision.
+2. Follow [finance and security follow-up](MAC_HOSTED_QA.md). Run read-only checks before requesting separate approval for 202612010007. Hosted history reported through 006. Two high financial integrity fixes remain unverified on staging. Hold hosted writes and UAT until approved, applied and verified.
+3. Complete the targeted synthetic guard checks, Auth edge cases, authenticated access verification, stored audit attribution and final visual review. Reconcile results against the deployed revision before clearing or freezing. Preserve old runs, never replay ambiguous postings and leave business mail disabled.
+
+### Evidence reconciliation
+
+The original plan had 35 passes, zero failures and six blocked groups. Preserve those historical counts. [QA50ae9ac5da98](evidence/hosted/QA50ae9ac5da98/results.json) has **14 passed, zero failed, zero blocked** at operator-confirmed revision 50f33ca6a00900ac26fcc76058b174ac4b8c42ae. All seven files passed checksum verification. Reviewed the three cropped summaries, machine results, financial data and manual list. macOS 13 used installed Chrome. The invitation was manually initiated, then activation was verified on resume. Sessions, code entry and approval involved a human. The archive has no independent proof of mailbox delivery timing, raw API decisions or Vercel configuration. Its ready flag is false. Do not sum overlapping runs.
+
+| Group | Baseline evidence | Current gap |
+|---|---|---|
+| QA-35 | Dashboard, health, operator source confirmation | Renew private session on latest Preview and confirm scope |
+| QA-36 | Activation, recovery, logout and role lifecycle | Expired/reused code, old password refusal, refresh and MFA if enabled |
+| QA-37 | Six roles, protected routes, grants and revocation, private receipt bytes and buyer denial, audit visibility | Updated hosted regression, authenticated API and stored audit comparison |
+| QA-38 | Purchase conversion, partial settlement, release, closed liquidation, competing collection, duplicate rejection, Excel and CSV | Guard installation and targeted negative writes, print and remaining boundary checks |
+| QA-39 | Inbox persisted read state | Updated inbox, schedule verification. Real business delivery deferred |
+| QA-40 | No managed restore evidence | Separate production exercise and sign-offs |
+
+### Refined implementation
+
+[Browser](evidence/regression/isolated.txt) 17/17. [Database](evidence/security/database.txt) 14 subtests plus parent passed. [Two live local PostgreSQL sessions](evidence/finance/locks.txt) verified payment and liquidation locking. [Build and demo results](evidence/regression/build.txt) include 11 full and 12 Phase 1 passes, three default passes and 14 fixture-only skips, lint, types and builds. [Audit](evidence/security/audit.txt) found zero known feature dependency vulnerabilities. GitHub separately reported six default-branch alerts including one critical and four high. Review them with the main branch owner. [Loopback runner](evidence/regression/runner.txt) 14 full and ten read-only stages, simulated sign-ins on Node 22, plus [two reporter tests](evidence/regression/reporter.txt). No additional hosted credit. See [visual review](CRYMTON_UI_UX_Refinement_Report.md), [workbook verification](evidence/regression/workbooks.txt) and [defects](CRYMTON_Defect_Register.xlsx).
+
+The reproduced financial failures at [six migrations](evidence/finance/before.txt) were a combined expense and return overdraw and an order exceeding its approved parent. A linked conversion at 3.48 rather than 3.45 also broke a downstream accounting assertion. The seventh migration rejects both conditions while the parent is locked. Tests verify unchanged approval, valid retry, partial release, concurrency and closure. These controls apply to new writes. They do not adjust old records. The isolated browser test now uses a matching approved order value, intentionally rejects a higher attempt first and retains PHP 120,000 of materials.
+
+[Reconciliation](evidence/finance/reconciliation.json) derives PHP 200,000 costs from 120,000 materials + 60,000 subcontract + 20,000 expenses. Contract 350,000 less costs gives 150,000 before overhead and taxes. Billing 350,000 less 255,000 collected leaves 95,000. Of 25,000 requested, 22,000 approved and released less 20,000 spent and 2,000 returned leaves zero. No extra allocation, payment, advance or release cost. All 14 hosted baseline measures match. Refined isolated assertions passed. Refined hosted results remain pending.
+
+Daily reminder deduplication, failed-attempt cooldown, retry cap and inbox access were exercised locally. No provider request was sent. [Isolated restore scope](evidence/recovery/README.md) covers synthetic metadata and balances only. Managed recovery, production monitoring and incident response, live delivery approval, separate production preparation, UAT acceptance and owner sign-offs are go-live gates. They do not substitute for staging data integrity and authorization.
+
+## Historical checkpoints below
+
+
 ## SSO follow-up · 2026-12-23 07:01 UTC
 
 **NOT READY FOR CLIENT UAT.** The previous network denial is resolved. The protected Preview redirected to Vercel and the login page loaded over HTTPS. No additional denied hostname was observed. Cloud Chrome could not initialize the requested tab. An authorized operator must complete private sign-in on the Mac. The next identity-provider steps and CRYMTON session remain unverified.
