@@ -2,37 +2,59 @@
 
 Run from your existing Git checkout. This Playwright Library runner has its own headed Chromium configuration and reporter. It never starts a local server or imports the fixture. The only application origin is the [protected feature Preview](https://fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app/). Authentication may redirect through Vercel and your identity provider. No automation bypass, database key or .env file is required.
 
-## First setup
+## Current run • read-only hosted regression
 
-Use macOS 14 or later with a graphical desktop, Git, npm, /usr/bin/zip and a current Node 22 patch (22.13.0 minimum for the locked toolchain). In Terminal, change directory to the existing clone. The following runs in a subshell. It stops on local edits, divergence or an unexpected remote and never resets, stashes or merges main.
+Use the original six controlled accounts and QA50ae9ac5da98 records. Do not start a new full run. These steps keep the old progress folder untouched. Quit any other QA run. Start inside your existing private clone. If the old Chrome workaround is your only local edit, inspect it with `git diff -- playwright.hosted.config.mjs` and preserve it with `git stash push -m "Local Chrome workaround" -- playwright.hosted.config.mjs`. Leave it stashed. If there are other edits, use a clean worktree or save them before updating. Never stash or commit private progress files.
 
 ```sh
 (
   set -eu
   cd "$(git rev-parse --show-toplevel)"
-  git remote get-url origin | grep -Eiq '^(https://github.com/|git@github.com:)FWDP/fwdp-crymton-operations(\.git)?$' || { echo "Check origin"; exit 1; }
+  git remote get-url origin | grep -Eiq '^(https://github.com/|git@github.com:)FWDP/fwdp-crymton-operations(\.git)?$'
   test -z "$(git status --porcelain)" || { echo "Save local changes first"; exit 1; }
   branch=feature/crymton-production-v1
   git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
-  if git show-ref --verify --quiet "refs/heads/$branch"; then
-    git switch "$branch"
-  else
-    git switch --track -c "$branch" "origin/$branch"
-  fi
+  git switch "$branch"
   git merge --ff-only "origin/$branch"
   test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$branch")"
   git rev-parse HEAD
-  node -e 'const [major,minor]=process.versions.node.split(".").map(Number); if(major!==22||minor<13)throw Error("Use Node 22.13+ in the 22.x series")'
+  node -e 'const [major,minor]=process.versions.node.split(".").map(Number); if(major!==22||minor<13)throw Error("Use current Node 22.13+ in the 22.x series")'
   npm ci
-  npx playwright install chromium
+  QA_BROWSER=chrome npm run qa:hosted -- --preflight
 )
 ```
 
-If Node is older and you already use nvm, run `nvm install 22 && nvm use 22` and repeat setup. No global Playwright installation is needed. Use a private, non-synced checkout. Disable terminal recording, browser recording and debug logging. Do not invoke the hosted flow through the ordinary Playwright test command.
+On macOS 13 use the installed Google Chrome channel used in the original run. A successful blank-window launch confirms local compatibility only. Prefer a supported OS and patched browser. If Chrome cannot start, update the OS or use another authorized Mac. No downgrades or security bypasses. On compatible macOS 14+ hosts, `npx playwright install chromium` and `QA_BROWSER=chromium` select bundled Chromium.
+
+Check the protected [Preview alias](https://fwdp-crymton-operations-git-featu-b5164b-gengineerings-projects.vercel.app/) in Vercel. Verify Ready, feature source SHA equal to HEAD, Preview APP_URL matching that origin, development project gfxnotuborjctcgrbiua, server-only admin key, correct public project key, and EMAIL_MODE disabled. Stop on a mismatch or real client records.
+
+```sh
+QA_BROWSER=chrome npm run qa:hosted -- --regression
+```
+
+Enter only the verified SHA's first 12 characters in Terminal. Each foreground window is separate. Complete Vercel team SSO privately, then use CRYMTON Sign in for the role requested in Terminal. The order is Administrator, Management, Project Staff, Purchasing Staff, Accounting Staff, Requesting Personnel. Leave Dashboard open in that window and enter yes in Terminal. The runner navigates and verifies automatically. Never type credentials into Terminal or chat. Type skip to block a checkpoint or Ctrl-C to stop. Restart with the same command and identities. The two access gates rerun and completed checks are preserved within the SHA. A new SHA gets a new regression folder. No invitation, role changes, record submission, payment replay, notification updates or approvals are needed.
+
+The ten stages verify health, six roles, restricted and revoked projects, conversion and delivery, subcontract balance, receipt bytes and denial, closed budget history, single posted receipt, balances, screen and print content, exports and inbox visibility. This covers saved state only. Changed write controls require the separate [finance validation](MAC_HOSTED_QA.md) after database approval.
+
+```sh
+base=".crymton-qa/regression/$(git rev-parse HEAD)"
+run=$(node -p "require('./$base/current.json').id")
+folder="$PWD/$base/$run"
+open "$folder/evidence/index.html"
+open "$folder/evidence"
+unzip -l "$folder/evidence.zip"
+open -R "$folder/evidence.zip"
+```
+
+Inspect the ZIP privately. Return only the sanitized evidence.zip. Keep downloads, profile names, session data, progress and browser files private. No automatic trace, video or authentication capture. The SHA is operator-confirmed. A report always requires review.
+
+## Separate full workflow • only for newly authorized runs
+
+This historical procedure writes new synthetic transactions. Do not use it to resume the above regression. No code patch for Chrome is needed.
 
 ## Before authorizing the run
 
-1. In Vercel → project → Deployments, open the latest **Preview** for feature/crymton-production-v1. Check the alias above, Ready status and source SHA. The SHA must match `git rev-parse HEAD`. The new runner commit supersedes eda115d on the branch while preserving application code. Use the GitHub commit link if the UI abbreviates the SHA. Stop on any mismatch.
+1. In Vercel → project → Deployments, open the latest **Preview** for feature/crymton-production-v1. Check the alias above, Ready status and source SHA. The SHA must match `git rev-parse HEAD`. Use the GitHub commit link if the UI abbreviates the SHA. Stop on any mismatch.
 2. Privately verify the deployment uses development project gfxnotuborjctcgrbiua and the correct Preview APP_URL, server-only admin key, code-based Supabase Auth templates and EMAIL_MODE disabled. The script cannot read deployment secrets. Leave Vercel protection enabled. No operational email test is authorized.
 3. Use a controlled administrator and five distinct active test users. The five non-admin display names must be unique and start with QA- followed by 1–50 ASCII letters, digits, underscores or hyphens. Use QA-Manager, QA-Site, QA-Buyer, QA-Finance and QA-Staff for Management, Project Staff, Purchasing Staff, Accounting Staff and Requesting Personnel respectively. If missing, invite them in /users during the preparation pause. Use only approved synthetic mailboxes. Complete activation privately in the appropriate role window. Have one **additional**, previously unused mailbox for the disposable identity. Stop if real data appears.
 4. Expect real development writes. The runner creates a random QA prefix, a disposable account, scoped grants, two projects and related transactions. It changes only the disposable role and active status, removes the test site's grant and marks a synthetic inbox item read. It never deletes data. Do not run multiple copies concurrently.
@@ -40,7 +62,7 @@ If Node is older and you already use nvm, run `nvm install 22 && nvm use 22` and
 ## Start or resume
 
 ```sh
-npm run qa:hosted
+QA_BROWSER=chrome npm run qa:hosted
 ```
 
 Enter only the first 12 characters of the verified deployment SHA at the first prompt. All remaining Terminal prompts accept **yes** or **skip**. Use Ctrl-C to stop. Never enter a password, email address, MFA response, invitation, recovery code or session information in Terminal or chat.
@@ -52,7 +74,7 @@ Enter only the first 12 characters of the verified deployment SHA at the first p
 - An uncertain invitation is never automatically resent. Inspect Auth and /users for the run's Disposable identity. If interrupted during deactivation, verify it is active with Requesting Personnel again. If a payment was interrupted between submission and verification, inspect both ReceiptA and ReceiptB, ledger and audit before proceeding. A previous result cannot prove concurrency. Use a new run with a new disposable inbox only after reviewing partial writes. The same applies after a deployment revision change.
 
 ```sh
-npm run qa:hosted -- --new
+QA_BROWSER=chrome npm run qa:hosted -- --new
 ```
 
 ## Results and safe return

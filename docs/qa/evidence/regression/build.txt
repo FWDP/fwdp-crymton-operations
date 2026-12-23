@@ -1,0 +1,20 @@
+Application 8f5e4c28881dc6a69b3f1563cdcc824e48c21596 • Linux
+v24.22.3
+npm run lint PASS
+npm run typecheck PASS
+q2-b-full
+✓ Compiled successfully in 4.7s
+  Finished TypeScript in 2.6s ...
+q2-full
+  11 passed (17.5s)
+q2-b-phase1
+✓ Compiled successfully in 3.1s
+  Finished TypeScript in 2.7s ...
+q2-phase1
+  12 passed (23.8s)
+q2-default
+✓ Compiled successfully in 2.4s
+  Finished TypeScript in 3.4s ...
+q2-smoke
+  14 skipped
+  3 passed (5.7s)

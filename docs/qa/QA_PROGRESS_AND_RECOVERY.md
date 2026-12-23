@@ -88,3 +88,7 @@ Node 22.24.0 Linux loopback with synthetic sign-ins passed full 14 stages and th
 ### Final UI regression • application 8f5e4c2
 
 17/17 isolated browser tests passed. 22 matched pairs plus eight extra after views, including 390px workflows. 29 stable-state axe scans clean with zero document overflow. Inspected loading, success, mobile navigation and forms, approval, detail and dashboard captures. Lint and typecheck passed, npm audit zero. Keep interface freeze pending hosted gates. Historical evidence and source application remain separate.
+
+### Release checkpoint before Preview push
+
+Final 8f5e4c2 application passed both runner modes under Node 22 on loopback, default smoke (3 pass, 14 fixture-only skips), full demo 11/11, Phase 1 demo 12/12, build, lint and types. Mac instructions updated. Feature remote was 50f33ca, main 112227a, GitHub CodeQL only. No build migration hook found or new credential pattern hits. Using operator-confirmed Preview-only feature branch and disabled Supabase auto-deployment. Organization hooks remain independently unverified. Check exact pushed SHA and deployment status before any authentication.

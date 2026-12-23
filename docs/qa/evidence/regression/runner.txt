@@ -1,0 +1,36 @@
+Isolated Linux loopback only • Chromium • synthetic authentication • no hosted connection
+v22.24.0
+  [1/14] QA-35 Preview health and dashboard
+  [2/14] QA-36 Disposable invitation and activation
+  [3/14] QA-36 Recovery and logout
+  [4/14] QA-36 Role change, disable and reactivate
+  [5/14] QA-37 Six role sessions and direct URLs
+  [6/14] QA-37 Project grants and scope
+  [7/14] QA-38 Purchasing and single conversion
+  [8/14] QA-38 Subcontract and partial settlement
+  [9/14] QA-37 Private receipt and denial
+  [10/14] QA-38 Approval, release, expenses and return
+  [11/14] QA-38 Billing, competing payments and duplicates
+  [12/14] QA-38 Accounting, Excel and CSV
+  [13/14] QA-39 Inbox and read state
+  [14/14] QA-37 Audit visibility and access revocation
+  'PASS', 'PASS', 'PASS',
+  'PASS', 'PASS', 'PASS',
+  'PASS', 'PASS', 'PASS',
+  'PASS', 'PASS', 'PASS',
+  'PASS', 'PASS'
+  [1/10] QA-35 Preview health and dashboard
+  [2/10] QA-37 Six role sessions and direct URLs
+  [3/10] QA-37 Revoked and restricted projects
+  [4/10] QA-38 Converted request and delivered order
+  [5/10] QA-38 Subcontractor outstanding balance
+  [6/10] QA-37 Authorized private bytes and buyer denial
+  [7/10] QA-38 Closed budget and history
+  [8/10] QA-38 Invoice, single posted receipt and balance
+  [9/10] QA-38 Accounting, print media, Excel and CSV
+  [10/10] QA-39 Existing notification visibility
+  'PASS', 'PASS',
+  'PASS', 'PASS',
+  'PASS', 'PASS',
+  'PASS', 'PASS',
+  'PASS', 'PASS'
