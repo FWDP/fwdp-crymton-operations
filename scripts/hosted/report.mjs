@@ -32,6 +32,18 @@ export const cases = [
   'QA-39 Inbox and read state',
   'QA-37 Audit visibility and access revocation',
 ]
+export const regressionCases = [
+  cases[0],
+  cases[4],
+  'QA-37 Revoked and restricted projects',
+  'QA-38 Converted request and delivered order',
+  'QA-38 Subcontractor outstanding balance',
+  'QA-37 Authorized private bytes and buyer denial',
+  'QA-38 Closed budget and history',
+  'QA-38 Invoice, single posted receipt and balance',
+  'QA-38 Accounting, print media, Excel and CSV',
+  'QA-39 Existing notification visibility',
+]
 const reasons = [
   'Operator action or private session required',
   'Timed out waiting for browser state',
@@ -46,7 +58,8 @@ export function save(path, value) {
   })
   renameSync(path + '.pending', path)
 }
-export function openRun(root, revision, fresh) {
+export function openRun(root, revision, fresh, regression = false) {
+  const plan = regression ? regressionCases : cases
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const current = join(root, 'current.json')
   const id =
@@ -63,6 +76,7 @@ export function openRun(root, revision, fresh) {
     ? JSON.parse(readFileSync(progress))
     : {
         revision,
+        regression,
         id,
         records: {},
         done: {},
@@ -70,14 +84,20 @@ export function openRun(root, revision, fresh) {
         pending: {},
         totals: {},
         photos: [],
-        results: cases.map(() => 'BLOCKED'),
+        results: plan.map(() => 'BLOCKED'),
       }
-  if (state.revision !== revision || state.id !== id) throw Error('revision')
+  if (
+    state.revision !== revision ||
+    state.id !== id ||
+    Boolean(state.regression) !== regression ||
+    state.results.length !== plan.length
+  )
+    throw Error('revision')
   state.reason ??= {}
   save(current, { id })
   function snapshot() {
     save(progress, state)
-    const results = cases.map((name, i) => ({
+    const results = plan.map((name, i) => ({
       name,
       reason:
         state.results[i] === 'PASS'
@@ -115,6 +135,7 @@ export function openRun(root, revision, fresh) {
     const report = {
       id,
       revision,
+      mode: regression ? 'Read-only QA50ae9ac5da98' : 'Full synthetic workflow',
       revisionSource: 'Operator confirmed Vercel source against Git',
       updatedUTC: new Date().toISOString(),
       results,
@@ -128,7 +149,7 @@ export function openRun(root, revision, fresh) {
     writeFileSync(join(out, 'manual.txt'), manual.join('\n\n'))
     writeFileSync(
       join(out, 'index.html'),
-      `<!doctype html><meta charset="utf-8"><title>CRYMTON hosted QA</title><style>body{max-width:920px;margin:3em auto;font:16px system-ui;color:#012133}td{padding:8px;border-bottom:1px solid #ddd}.PASS{color:teal}.FAIL{color:firebrick}img{max-width:100%}</style><h1>CRYMTON hosted QA · ${id}</h1><p>${revision} · operator confirmed · ${report.updatedUTC}</p><p>Internal only. Manual review required. RUNNING indicates incomplete work.</p><table>${results.map((r) => '<tr><td>' + r.name + '</td><td class="' + r.status + '">' + r.status + '</td><td>' + r.reason + '</td></tr>').join('')}</table><h2>Observed PHP</h2><pre>${JSON.stringify(amounts, null, 2)}</pre><h2>Human verification</h2>${manual.map((t) => '<p>' + t + '</p>').join('')}${photos.map((f) => '<h3>' + f + '</h3><img src="' + f + '">').join('')}`,
+      `<!doctype html><meta charset="utf-8"><title>CRYMTON hosted QA</title><style>body{max-width:920px;margin:3em auto;font:16px system-ui;color:#012133}td{padding:8px;border-bottom:1px solid #ddd}.PASS{color:teal}.FAIL{color:firebrick}img{max-width:100%}</style><h1>CRYMTON hosted QA · ${id}</h1><p>${revision} · operator confirmed · ${report.updatedUTC}</p><p>${report.mode}. Internal only. Manual review required. RUNNING indicates incomplete work.</p><table>${results.map((r) => '<tr><td>' + r.name + '</td><td class="' + r.status + '">' + r.status + '</td><td>' + r.reason + '</td></tr>').join('')}</table><h2>Observed PHP</h2><pre>${JSON.stringify(amounts, null, 2)}</pre><h2>Human verification</h2>${manual.map((t) => '<p>' + t + '</p>').join('')}${photos.map((f) => '<h3>' + f + '</h3><img src="' + f + '">').join('')}`,
     )
     // Build a fresh archive every time. Never recurse over the run directory.
     const tmp = join(dir, 'pack-' + randomBytes(6).toString('hex') + '.zip')

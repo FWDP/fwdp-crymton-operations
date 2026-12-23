@@ -1,3 +1,4 @@
+begin;
 -- transact holds the parent row lock through conversion or liquidation.
 -- Reject the entire statement, including any parent and history changes.
 create function ops.check_funding() returns trigger
@@ -19,3 +20,4 @@ end $$;
 revoke execute on function ops.check_funding() from public,anon,authenticated;
 create trigger check_funding before insert on public.records
 for each row execute function ops.check_funding();
+commit;

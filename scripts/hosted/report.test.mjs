@@ -39,3 +39,18 @@ test('progress is private, resume is revision-bound and ZIP uses an explicit fil
   assert.throws(() => openRun(root, 'b'.repeat(40), false))
   assert.notEqual(openRun(root, rev, true).state.id, run.state.id)
 })
+test('targeted evidence is independent of writes and never claims lifecycle coverage', () => {
+  const root = mkdtempSync(join(tmpdir(), 'readonly-check-'))
+  const revision = '1'.repeat(40)
+  const run = openRun(root, revision, false, true)
+  run.snapshot()
+  assert.throws(() => openRun(root, revision, false, false))
+  const data = JSON.parse(readFileSync(join(run.out, 'results.json')))
+  assert.equal(data.results.length, 10)
+  assert.ok(
+    data.results.every(
+      (x) => x.status === 'BLOCKED' && !x.name.includes('invitation'),
+    ),
+  )
+  assert.match(data.mode, /QA50ae9ac5da98/)
+})

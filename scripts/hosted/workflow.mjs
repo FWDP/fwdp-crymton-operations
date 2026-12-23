@@ -3,7 +3,7 @@ import { readSheet } from 'read-excel-file/node'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { origin, context, roles } from '../../playwright.hosted.config.mjs'
-import { cases } from './report.mjs'
+import { cases, regressionCases } from './report.mjs'
 
 const verify = (condition) => {
   if (!condition) throw Error('assertion')
@@ -42,7 +42,8 @@ async function api(p, path, code) {
   return r
 }
 export async function exercise(browser, { state: s, snapshot, out }, ask) {
-  const ref = (key) => s.id + '-' + key
+  const plan = s.regression ? regressionCases : cases
+  const ref = (key) => (s.regression ? 'QA50ae9ac5da98' : s.id) + '-' + key
   const paths = s.records
   const pages = {}
   let operation = 'Initialize'
@@ -58,7 +59,7 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
       snapshot()
       return false
     }
-    note(cases[i])
+    note('[' + (i + 1) + '/' + plan.length + '] ' + plan[i])
     s.results[i] = 'RUNNING'
     snapshot()
     try {
@@ -81,7 +82,9 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
     await p.bringToFront()
     if (
       (await ask(
-        message + ' Type yes to continue or skip to leave blocked.',
+        'Use the browser window just brought forward. ' +
+          message +
+          ' Return to Terminal. Type yes to continue or skip to leave blocked.',
       )) !== 'yes'
     )
       throw new Blocked()
@@ -108,11 +111,21 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
     const p = await blank()
     await permit(
       p,
-      'Complete Vercel and CRYMTON sign-in privately for ' +
+      'First complete Vercel team SSO. Then click CRYMTON Sign in privately for ' +
         roles[key] +
         '. Leave the dashboard open.',
     )
-    await expect(p.locator('main h1')).toHaveText('Dashboard')
+    while (
+      !(await p.locator('main header').count()) ||
+      !(await p.locator('main h1').innerText()).includes('Dashboard')
+    ) {
+      await permit(
+        p,
+        'Finish CRYMTON sign in as ' +
+          roles[key] +
+          '. Open Dashboard before confirming.',
+      )
+    }
     const name = await identity(p, roles[key])
     if (key !== 'admin' && !/^QA-[A-Za-z0-9_-]{1,50}$/.test(name))
       throw new Blocked()
@@ -253,109 +266,143 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
   const admin = pages.admin
   const disposable = ref('Disposable')
   let temp
-  await stage(1, async () => {
-    await visit(admin, '/users')
-    if (!(await panel(admin, disposable).count())) {
-      await admin.getByPlaceholder('Full name').fill(disposable)
-      if (s.pending.invite) throw new Blocked()
-      await permit(
-        admin,
-        'Enter the approved disposable mailbox in the prefilled invitation. Leave Requesting Personnel selected. Authorize one invitation without clicking invite.',
-      )
-      verify(
-        (await admin.getByPlaceholder('Full name').inputValue()) === disposable,
-      )
-      verify(
-        (await admin
-          .locator('form')
-          .filter({ has: admin.getByPlaceholder('Email') })
-          .locator('select')
-          .inputValue()) === roles.staff,
-      )
-      s.pending.invite = true
-      snapshot()
-      await click(admin, 'invite')
-      await panel(admin, disposable).waitFor()
-    }
-    temp = await blank()
-    await permit(
-      temp,
-      'Complete Vercel login. Use Enter invitation or reset code, choose invite, set a password privately and leave the disposable dashboard open.',
-    )
-    verify((await identity(temp, roles.staff)) === disposable)
-  })
-  await stage(
-    2,
-    async () => {
-      if (!temp) temp = await blank()
-      if (await temp.locator('main header').count()) {
-        await click(temp, 'Sign out')
-        await btn(temp, 'Sign in').waitFor()
-      }
-      await permit(
-        temp,
-        'Complete Vercel login if needed. Enter the disposable email only. Authorize Send reset code. Do not click it.',
-      )
-      await click(temp, 'Send reset code')
-      await expect(
-        temp.getByText(/check your email for a recovery code/i),
-      ).toBeVisible({ timeout: 15000 })
-      await permit(
-        temp,
-        'Use recovery code entry and set a new password privately. Leave the disposable dashboard open.',
-      )
-      verify((await identity(temp, roles.staff)) === disposable)
-      await click(temp, 'Sign out')
-      await btn(temp, 'Sign in').waitFor()
-      await permit(temp, 'Sign in with the new password in this window.')
-      verify((await identity(temp, roles.staff)) === disposable)
-    },
-    [1],
-  )
-  await stage(
-    3,
-    async () => {
-      async function update(active, role) {
-        await visit(admin, '/users')
-        const d = await userPanel(admin, disposable)
-        await d.locator('select[name=role]').selectOption(role)
-        await d.locator('[name=active]').setChecked(active)
-        await click(d, 'Update profile')
-        await expect(d.locator('summary')).toHaveText(
-          disposable + ' · ' + role + ' · ' + (active ? 'Active' : 'Inactive'),
-          { timeout: 15000 },
+  if (!s.regression) {
+    await stage(1, async () => {
+      await visit(admin, '/users')
+      if (!(await panel(admin, disposable).count())) {
+        await admin.getByPlaceholder('Full name').fill(disposable)
+        if (s.pending.invite) {
+          console.log(
+            'Invitation pending. Inspect Auth and User Management privately. Do not resend. Resume once the matching profile exists.',
+          )
+          throw new Blocked()
+        }
+        do {
+          await permit(
+            admin,
+            'Enter the approved disposable mailbox in the prefilled invitation. Leave Requesting Personnel selected. Authorize one invitation without clicking invite.',
+          )
+          if (await panel(admin, disposable).count()) break
+        } while (
+          !(await admin
+            .getByPlaceholder('Email')
+            .evaluate((e) => e.reportValidity()))
         )
+        if (!(await panel(admin, disposable).count())) {
+          verify(
+            (await admin.getByPlaceholder('Full name').inputValue()) ===
+              disposable,
+          )
+          verify(
+            (await admin
+              .locator('form')
+              .filter({ has: admin.getByPlaceholder('Email') })
+              .locator('select')
+              .inputValue()) === roles.staff,
+          )
+          s.pending.invite = true
+          snapshot()
+          await click(admin, 'invite')
+          await panel(admin, disposable).waitFor()
+        }
       }
+      temp = await blank()
       await permit(
-        admin,
-        'Allow temporary role change and deactivation only for ' +
-          disposable +
-          '?',
+        temp,
+        'Disposable Requesting Personnel. Complete Vercel login. Already activated? Sign in normally. Otherwise use the link. Use Enter invitation or reset code, choose invite, set a password privately and leave the disposable dashboard open.',
       )
-      try {
-        await update(true, roles.site)
-        if (!temp) {
-          temp = await blank()
+      verify((await identity(temp, roles.staff)) === disposable)
+    })
+    await stage(
+      2,
+      async () => {
+        if (!temp) temp = await blank()
+        if (await temp.locator('main header').count()) {
+          await click(temp, 'Sign out')
+          await btn(temp, 'Sign in').waitFor()
+        }
+        await permit(
+          temp,
+          'Complete Vercel login if needed. Enter the disposable email only. Authorize Send reset code. Do not click it.',
+        )
+        while (
+          !(await field(temp, 'email').evaluate((e) => e.reportValidity()))
+        )
           await permit(
             temp,
-            'Sign in as ' + disposable + ' (now Project Staff).',
+            'Enter the disposable Requesting Personnel email in the browser. Do not click Send reset code.',
+          )
+        await click(temp, 'Send reset code')
+        await expect(
+          temp.getByText(/check your email for a recovery code/i),
+        ).toBeVisible({ timeout: 15000 })
+        await permit(
+          temp,
+          'Use recovery code entry and set a new password privately. Leave the disposable dashboard open.',
+        )
+        verify((await identity(temp, roles.staff)) === disposable)
+        await click(temp, 'Sign out')
+        await btn(temp, 'Sign in').waitFor()
+        await permit(temp, 'Sign in with the new password in this window.')
+        verify((await identity(temp, roles.staff)) === disposable)
+      },
+      [1],
+    )
+    await stage(
+      3,
+      async () => {
+        async function update(active, role) {
+          await visit(admin, '/users')
+          const d = await userPanel(admin, disposable)
+          await d.locator('select[name=role]').selectOption(role)
+          await d.locator('[name=active]').setChecked(active)
+          if (!active)
+            admin.once('dialog', (dialog) =>
+              dialog.message().startsWith('Confirm Update profile?')
+                ? dialog.accept()
+                : dialog.dismiss(),
+            )
+          await click(d, 'Update profile')
+          await expect(d.locator('summary')).toHaveText(
+            disposable +
+              ' · ' +
+              role +
+              ' · ' +
+              (active ? 'Active' : 'Inactive'),
+            { timeout: 15000 },
           )
         }
+        await permit(
+          admin,
+          'Allow temporary role change and deactivation only for ' +
+            disposable +
+            '?',
+        )
+        try {
+          await update(true, roles.site)
+          if (!temp) {
+            temp = await blank()
+            await permit(
+              temp,
+              'Sign in as ' + disposable + ' (now Project Staff).',
+            )
+          }
+          await visit(temp, '/')
+          verify((await identity(temp, roles.site)) === disposable)
+          await update(false, roles.site)
+          await temp.goto('/')
+          await expect(
+            temp.getByText('No active workspace access.'),
+          ).toBeVisible()
+        } finally {
+          await update(true, roles.staff)
+        }
         await visit(temp, '/')
-        verify((await identity(temp, roles.site)) === disposable)
-        await update(false, roles.site)
-        await temp.goto('/')
-        await expect(
-          temp.getByText('No active workspace access.'),
-        ).toBeVisible()
-      } finally {
-        await update(true, roles.staff)
-      }
-      await visit(temp, '/')
-      verify((await identity(temp, roles.staff)) === disposable)
-    },
-    [2],
-  )
+        verify((await identity(temp, roles.staff)) === disposable)
+      },
+      [2],
+    )
+  }
   const rules = {
     manager: ['accounting', 'users', 'settings'],
     site: ['purchase-requests', 'accounting', 'users'],
@@ -365,13 +412,14 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
   }
   if (
     !(await stage(
-      4,
+      s.regression ? 1 : 4,
       async () => {
         await visit(admin, '/users')
-        await permit(
-          admin,
-          'Verify that the five controlled QA- profiles are active. If needed invite them here, one for each non-admin role. Complete activation privately before each sign-in. Confirm to begin isolated role sessions.',
-        )
+        if (!s.regression)
+          await permit(
+            admin,
+            'Verify that the five controlled QA- profiles are active. If needed invite them here, one for each non-admin role. Complete activation privately before each sign-in. Confirm to begin isolated role sessions.',
+          )
         for (const [k, [allowed, ...denied]] of Object.entries(rules)) {
           const p = await login(k)
           await visit(p, '/' + allowed)
@@ -385,6 +433,187 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
   )
     return
   const { manager, site, buyer, finance, staff } = pages
+  async function checkReports() {
+    await visit(finance, '/accounting')
+    await finance.getByRole('searchbox').fill(ref('Orchid'))
+    await finance
+      .getByText(/Outstanding ₱95,000.00/)
+      .first()
+      .waitFor()
+    await visit(finance, paths.Orchid)
+    const text = await detail(finance, 'Details').innerText()
+    verify(
+      text.includes('Direct costs ' + money(200000)) &&
+        text.includes(
+          'Gross profit before overhead and taxes ' + money(150000),
+        ),
+    )
+    await photo(finance, 'project')
+    await visit(finance, '/reports')
+    await finance.getByRole('searchbox').fill(ref('Orchid'))
+    await finance.emulateMedia({ media: 'print' })
+    try {
+      await expect(finance.locator('aside')).toBeHidden()
+      await expect(finance.locator('tbody')).toContainText(
+        'Direct costs ' + money(200000),
+      )
+      await expect(finance.locator('tbody')).toContainText(money(150000))
+    } finally {
+      await finance.emulateMedia({ media: 'screen' })
+    }
+    const download = async (label) => {
+      const event = finance.waitForEvent('download')
+      await click(finance, label)
+      return await event
+    }
+    const excel = await download('Excel')
+    const [headers, ...data] = await readSheet(await excel.path())
+    await excel.delete()
+    const rows = data.map((row) =>
+      Object.fromEntries(headers.map((h, i) => [String(h), row[i]])),
+    )
+    verify(rows.every((r) => String(r.Reference).startsWith(ref(''))))
+    const read = (key, column = 'PHP') => {
+      const found = rows.filter((r) => r.Reference === ref(key))
+      verify(found.length === 1 && Number.isFinite(found[0][column]))
+      return found[0][column]
+    }
+    const amounts = {
+      contract: read('Orchid'),
+      materials: read('Materials'),
+      subcontract: read('Contract'),
+      requested: read('Travel'),
+      approved: Number(
+        (
+          String(rows.find((r) => r.Reference === ref('Travel')).Details).match(
+            /Approved ₱([0-9,.]+)/,
+          )?.[1] || ''
+        ).replaceAll(',', ''),
+      ),
+      released: read('Advance'),
+      spent: read('Expense'),
+      returned: read('Refund'),
+      billing: read('Invoice'),
+      collected: read(s.winner),
+      outstanding: read('Invoice', 'Outstanding (PHP)'),
+      cost: read('Orchid', 'Direct costs (PHP)'),
+      profit: read('Orchid', 'Gross profit (PHP)'),
+    }
+    s.totals = amounts
+    snapshot()
+    expect(amounts).toEqual({
+      contract: 350000,
+      materials: 120000,
+      subcontract: 60000,
+      requested: 25000,
+      approved: 22000,
+      released: 22000,
+      spent: 20000,
+      returned: 2000,
+      billing: 350000,
+      collected: 255000,
+      outstanding: 95000,
+      cost: 200000,
+      profit: 150000,
+    })
+    verify(
+      amounts.cost ===
+        amounts.materials + amounts.subcontract + amounts.spent &&
+        amounts.profit === amounts.contract - amounts.cost &&
+        amounts.released === amounts.spent + amounts.returned &&
+        amounts.outstanding === amounts.billing - amounts.collected,
+    )
+    const csv = await download('CSV')
+    const lines = readFileSync(await csv.path(), 'utf8').split('\n')
+    await csv.delete()
+    verify(
+      lines.some(
+        (l) => l.includes(ref('Orchid')) && l.includes('"200000","150000"'),
+      ),
+    )
+  }
+  if (s.regression) {
+    const open = async (p, kind, key) => {
+      const path = await locate(p, kind, key)
+      verify(path)
+      paths[key] = path
+      snapshot()
+      await visit(p, path)
+      await expect(detail(p, 'Reference')).toHaveText(ref(key))
+    }
+    await stage(2, async () => {
+      for (const key of ['Orchid', 'Restricted']) {
+        await open(admin, 'projects', key)
+        await visit(site, paths[key], 404)
+      }
+      await visit(finance, paths.Orchid)
+    })
+    await stage(3, async () => {
+      await open(buyer, 'purchase-requests', 'Equipment')
+      verify((await status(buyer)) === 'Converted')
+      await open(buyer, 'purchase-orders', 'Materials')
+      verify((await status(buyer)) === 'Delivered')
+      await expect(detail(buyer, 'PHP')).toHaveText(money(120000))
+    })
+    await stage(4, async () => {
+      await open(finance, 'subcontractor-billing', 'VendorBill')
+      await expect(detail(finance, 'Details')).toContainText(
+        'Outstanding ' + money(30000),
+      )
+    })
+    await stage(5, async () => {
+      await open(staff, 'budgets', 'Travel')
+      const path = await staff
+        .getByText('Download document 1', { exact: true })
+        .getAttribute('href')
+      verify(
+        path.startsWith(
+          '/api/evidence?path=' + paths.Travel.split('/').pop() + '/',
+        ),
+      )
+      verify((await (await api(staff, path, 200)).body()).equals(receipt))
+      await api(buyer, path, 404)
+      await visit(buyer, paths.Travel, 404)
+    })
+    await stage(6, async () => {
+      await open(manager, 'budgets', 'Travel')
+      verify((await status(manager)) === 'Closed')
+      await expect(detail(manager, 'Details')).toContainText(
+        'To reconcile ' + money(0),
+      )
+      await photo(manager, 'budget')
+      const history = manager
+        .locator('details')
+        .filter({ hasText: 'Activity history' })
+      await history.locator('summary').click()
+      for (const state of ['Submitted', 'Approved', 'Closed'])
+        await expect(history).toContainText(state)
+    })
+    await stage(7, async () => {
+      await open(finance, 'billing', 'Invoice')
+      await expect(detail(finance, 'Details')).toContainText(
+        'Paid ' + money(255000) + ' · Outstanding ' + money(95000),
+      )
+      await photo(finance, 'invoice')
+      const wins = []
+      for (const k of ['ReceiptA', 'ReceiptB'])
+        if (await locate(finance, 'collections', k)) wins.push(k)
+      verify(wins.length === 1)
+      s.winner = wins[0]
+      await open(finance, 'collections', s.winner)
+      verify((await status(finance)) === 'Posted')
+    })
+    await stage(8, checkReports, [2, 7])
+    await stage(9, async () => {
+      await visit(staff, '/notifications')
+      await staff
+        .locator('section')
+        .filter({ hasText: ref('Travel') })
+        .first()
+        .waitFor()
+    })
+    return
+  }
   const scope = { project: '#Orchid' },
     due = '2099-01-01'
   const scoped = { site, buyer, finance, staff }
@@ -693,99 +922,7 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
     },
     [5],
   )
-  await stage(
-    11,
-    async () => {
-      await visit(finance, '/accounting')
-      await finance.getByRole('searchbox').fill(ref('Orchid'))
-      await finance
-        .getByText(/Outstanding ₱95,000.00/)
-        .first()
-        .waitFor()
-      await visit(finance, paths.Orchid)
-      const text = await detail(finance, 'Details').innerText()
-      verify(
-        text.includes('Direct costs ' + money(200000)) &&
-          text.includes(
-            'Gross profit before overhead and taxes ' + money(150000),
-          ),
-      )
-      await photo(finance, 'project')
-      await visit(finance, '/reports')
-      await finance.getByRole('searchbox').fill(ref('Orchid'))
-      const download = async (label) => {
-        const event = finance.waitForEvent('download')
-        await click(finance, label)
-        return await event
-      }
-      const excel = await download('Excel')
-      const [headers, ...data] = await readSheet(await excel.path())
-      await excel.delete()
-      const rows = data.map((row) =>
-        Object.fromEntries(headers.map((h, i) => [String(h), row[i]])),
-      )
-      verify(rows.every((r) => String(r.Reference).startsWith(s.id + '-')))
-      const read = (key, column = 'PHP') => {
-        const found = rows.filter((r) => r.Reference === ref(key))
-        verify(found.length === 1 && Number.isFinite(found[0][column]))
-        return found[0][column]
-      }
-      const amounts = {
-        contract: read('Orchid'),
-        materials: read('Materials'),
-        subcontract: read('Contract'),
-        requested: read('Travel'),
-        approved: Number(
-          (
-            String(
-              rows.find((r) => r.Reference === ref('Travel')).Details,
-            ).match(/Approved ₱([0-9,.]+)/)?.[1] || ''
-          ).replaceAll(',', ''),
-        ),
-        released: read('Advance'),
-        spent: read('Expense'),
-        returned: read('Refund'),
-        billing: read('Invoice'),
-        collected: read(s.winner),
-        outstanding: read('Invoice', 'Outstanding (PHP)'),
-        cost: read('Orchid', 'Direct costs (PHP)'),
-        profit: read('Orchid', 'Gross profit (PHP)'),
-      }
-      s.totals = amounts
-      snapshot()
-      expect(amounts).toEqual({
-        contract: 350000,
-        materials: 120000,
-        subcontract: 60000,
-        requested: 25000,
-        approved: 22000,
-        released: 22000,
-        spent: 20000,
-        returned: 2000,
-        billing: 350000,
-        collected: 255000,
-        outstanding: 95000,
-        cost: 200000,
-        profit: 150000,
-      })
-      verify(
-        amounts.cost ===
-          amounts.materials + amounts.subcontract + amounts.spent &&
-          amounts.profit === amounts.contract - amounts.cost &&
-          amounts.released === amounts.spent + amounts.returned &&
-          amounts.outstanding === amounts.billing - amounts.collected,
-      )
-      const csv = await download('CSV')
-      const lines = readFileSync(await csv.path(), 'utf8').split('\n')
-      await csv.delete()
-      verify(
-        lines.some(
-          (l) => l.includes(ref('Orchid')) && l.includes('"200000","150000"'),
-        ),
-      )
-    },
-    [6, 7, 9, 10],
-  )
+  await stage(11, checkReports, [6, 7, 9, 10])
   await stage(
     12,
     async () => {
@@ -820,6 +957,11 @@ export async function exercise(browser, { state: s, snapshot, out }, ask) {
       const d = await grantPanel('site')
       const form = revokeForm(d)
       if (await form.count()) {
+        admin.once('dialog', (dialog) =>
+          dialog.message().startsWith('Confirm revoke?')
+            ? dialog.accept()
+            : dialog.dismiss(),
+        )
         await click(form, 'revoke')
         await expect(form).toHaveCount(0, { timeout: 15000 })
       }

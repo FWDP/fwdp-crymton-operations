@@ -70,7 +70,8 @@ export function Live({
     [from, start] = useState(''),
     [to, end] = useState(''),
     [filter, choose] = useState(''),
-    [editing, edit] = useState(false)
+    [editing, edit] = useState(false),
+    [reviewNote, note] = useState('')
   const byId = new Map(d.records.map((r) => [r.id, r]))
   const find = (key: string) => byId.get(key)
   const row = id ? find(id) : undefined
@@ -372,13 +373,7 @@ export function Live({
             />
           </label>
         )}
-        {['approve', 'reject', 'return', 'review'].includes(op) && (
-          <input
-            aria-label="Review notes"
-            name="comment"
-            placeholder="Review notes"
-          />
-        )}
+        {request && <input type="hidden" name="comment" value={reviewNote} />}
       </Form>
     )
     return (
@@ -391,7 +386,7 @@ export function Live({
               className={editing ? 'secondary' : ''}
               onClick={() => edit(!editing)}
             >
-              Edit
+              {editing ? 'Cancel' : 'Edit'}
             </button>
           )}
         {admin &&
@@ -408,12 +403,7 @@ export function Live({
               >
                 <label>
                   Reason
-                  <input
-                    aria-label="Review notes"
-                    name="comment"
-                    required
-                    minLength={5}
-                  />
+                  <input name="comment" required minLength={5} />
                 </label>
               </Form>
             </details>
@@ -431,9 +421,23 @@ export function Live({
         {request &&
           !own &&
           ['Submitted', 'Under Review'].includes(r.status) &&
-          ['review', 'approve', 'return', 'reject']
-            .filter((op) => can(op === 'return' ? 'review' : op))
-            .map(button)}
+          ['review', 'approve', 'reject'].some(can) && (
+            <div className="decision">
+              <label>
+                Review notes
+                <input
+                  value={reviewNote}
+                  onChange={(event) => note(event.target.value)}
+                  placeholder="Optional comment for the activity history"
+                />
+              </label>
+              <div>
+                {['approve', 'review', 'return', 'reject']
+                  .filter((op) => can(op === 'return' ? 'review' : op))
+                  .map(button)}
+              </div>
+            </div>
+          )}
         {page === 'purchase-requests' &&
           r.status === 'Approved' &&
           can('purchase') && (
@@ -613,8 +617,9 @@ export function Live({
                     {Object.entries(report(row)).map(
                       ([k, v]) =>
                         v !== '' &&
-                        !(k === 'Name' && v === row.reference) &&
-                        !(k === 'Description' && v === report(row).Details) &&
+                        k !== 'Name' &&
+                        !(k === 'Project' && row.kind === 'projects') &&
+                        !(k === 'Description' && v === summary(row)) &&
                         !k.endsWith('(PHP)') && (
                           <div
                             key={k}
@@ -670,6 +675,8 @@ export function Live({
                   </details>
                 </section>
               ) : (
+                !dashboard &&
+                createRight[page] &&
                 can(createRight[page]) && (
                   <button
                     className={editing ? 'secondary' : ''}
@@ -689,7 +696,9 @@ export function Live({
                   Accessible projects · Filter by record date and module.
                   Project balances include all linked activity.{' '}
                   {page === 'dashboard' && (
-                    <a href="/notifications">{unread} unread notifications</a>
+                    <Link href="/notifications">
+                      {unread} unread notifications
+                    </Link>
                   )}
                 </p>
               )}

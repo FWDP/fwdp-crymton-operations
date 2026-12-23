@@ -1,0 +1,10 @@
+✔ progress is private, resume is revision-bound and ZIP uses an explicit file list (19.489987ms)
+✔ targeted evidence is independent of writes and never claims lifecycle coverage (6.413554ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.444261

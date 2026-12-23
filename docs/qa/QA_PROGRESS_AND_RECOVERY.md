@@ -72,3 +72,11 @@ Archived QA50ae9ac5da98 (50f33ca) with 14 passing hosted stages and 22 isolated 
 ### Workspace refinement implementation
 
 Financial commit ab17a42 preserved. Implemented contextual form feedback, pending authentication, grouped navigation, badges, scoped project totals, private document feedback and responsive layouts. Added negative UI flows, print and keyboard assertions, isolated axe scans and capture mode. Typecheck passed before test instrumentation. Regression pending.
+
+### Targeted browser verification • 9e953da
+
+First isolated run passed 16/17. New error assertion matched Next's route announcer too. Scoped to the form, then six-role lifecycle passed with all three limit rejections, original totals, 23 captures and 22 axe scans (no violations or viewport overflow). Full rerun follows final polish. New Mac read-only mode under isolated rehearsal.
+
+### Runner and queue checkpoint
+
+Node 22.24.0 Linux loopback with synthetic sign-ins passed full 14 stages and the separate 10-stage read-only path using the same records. Reporter isolation tests 2/2. No hosted coverage from these rehearsals. Confirmed reminder deduplication, simulated failed delivery cooldown and four-attempt cap plus admin audit/history write denial in passing database suite. Visual review found invalid summary-page creation control for administrators and repetitive approval fields. Corrected both and added mobile and cancel-confirm checks.

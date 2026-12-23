@@ -331,9 +331,18 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
       )
     }
   }
+  const phone = async (p: Page, key: string) => {
+    if (process.env.UI_CAPTURE !== 'after') return
+    const viewport = p.viewportSize()!
+    await p.setViewportSize({ width: 390, height: 844 })
+    await shot(p, key + '-390')
+    await p.setViewportSize(viewport)
+  }
   await admin.goto('/')
+  await phone(admin, 'login')
   await shot(admin, 'login')
   await signIn(admin, 'admin')
+  await expect(admin.getByRole('button', { name: 'New record' })).toHaveCount(0)
   const click = (p: Page, name: string) =>
     p.getByRole('button', { name, exact: true }).click()
   const create = async (
@@ -361,7 +370,10 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
         )
       } else await field.fill(value)
     }
-    if (kind === 'projects') await shot(p, 'creation')
+    if (kind === 'projects') {
+      await shot(p, 'creation')
+      await phone(p, 'creation')
+    }
     if (kind === 'clients' && process.env.UI_CAPTURE) {
       await p.route('**/clients', async (route) => {
         if (route.request().method() === 'POST')
@@ -380,7 +392,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
         String(Number(values[key]) + (kind === 'expenses' ? 2001 : 1)),
       )
       await click(p, 'Save record')
-      await expect(p.getByRole('alert')).toContainText(
+      await expect(form.getByRole('alert')).toContainText(
         kind === 'purchase-orders'
           ? 'exceeds the approved'
           : 'exceed the released',
@@ -414,6 +426,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   }
   await admin.goto('/users')
   await shot(admin, 'users')
+  await phone(admin, 'users')
   await admin.getByPlaceholder('Full name').fill('QA invitation')
   await admin.getByPlaceholder('Email').fill('invited@example.invalid')
   await click(admin, 'invite')
@@ -515,6 +528,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await upload('invalid')
   await expect(staff.getByText(/Upload failed/)).toBeVisible()
   await shot(staff, 'attachment-error')
+  await phone(staff, 'attachment-error')
   await upload('%PDF-fixture')
   const path = (await staff
     .getByText('Download document 1')
@@ -525,6 +539,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   await manager.goto(budget)
   await manager.getByLabel('Approved PHP').fill('22000')
   await shot(manager, 'budget-approval')
+  await phone(manager, 'budget-approval')
   await act(manager, 'approve')
   const funds = { ...scope, parent: '#QA-Travel' }
   await create(finance, 'releases', 'QA-Advance', { ...funds, amount: '22000' })
@@ -601,6 +616,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
   }
   await finance.goto('/reports')
   await shot(finance, 'reports')
+  await phone(finance, 'reports')
   await finance.emulateMedia({ media: 'print' })
   await expect(finance.locator('aside')).toBeHidden()
   await expect(finance.locator('tbody')).toContainText(
@@ -639,6 +655,7 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     staff.getByText('Mark read', { exact: true }).first(),
   ).toBeVisible()
   await shot(staff, 'notifications')
+  await phone(staff, 'notifications')
   await click(staff, 'Mark all as read')
   await expect(staff.getByText('Mark read', { exact: true })).toHaveCount(0)
   await admin.goto('/users')
@@ -650,11 +667,17 @@ test('six-role project lifecycle, private evidence, reconciliation and Excel', a
     .locator('details')
     .filter({ has: admin.locator('summary').filter({ hasText: /^site ·/ }) })
     .getByRole('button', { name: 'revoke' })
+  admin.once('dialog', (dialog) => dialog.dismiss())
+  await revoke.click()
+  await expect(revoke).toBeVisible()
   admin.once('dialog', (dialog) => dialog.accept())
   await revoke.click()
   await expect(revoke).toHaveCount(0)
   expect((await site.goto(project))?.status()).toBe(404)
   for (const p of [staff, site, buyer, manager, finance]) await p.close()
+  for (const [key, scan] of Object.entries(scans)) {
+    expect(scan, key).toMatchObject({ overflow: 0, violations: [] })
+  }
 })
 
 test('invalid confirmation and missing profile both fail closed', async ({

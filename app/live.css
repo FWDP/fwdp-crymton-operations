@@ -647,3 +647,40 @@
     padding: 0;
   }
 }
+.live .decision {
+  padding: 14px 0 6px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+.live .decision > label {
+  max-width: 520px;
+}
+.live .decision > div {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.live .decision form {
+  margin-bottom: 0;
+}
+.live .decision form label {
+  flex: auto;
+}
+.live .tools input[type='search'] {
+  width: min(100%, 245px);
+}
+.live section > button {
+  margin-right: 10px;
+}
+.live [data-operation='approve'] button:disabled {
+  background: #e5f3ff;
+  color: #104775;
+}
+@media screen and (max-width: 560px) {
+  .live .decision form:first-child:has(label) {
+    width: 100%;
+  }
+  .live .decision label {
+    width: 100%;
+  }
+}

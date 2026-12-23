@@ -2,7 +2,8 @@ import { chromium } from '@playwright/test'
 import { createInterface } from 'node:readline/promises'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
-import { launch } from '../../playwright.hosted.config.mjs'
+import { release } from 'node:os'
+import { channel, launch } from '../../playwright.hosted.config.mjs'
 import { openRun } from './report.mjs'
 import { exercise } from './workflow.mjs'
 
@@ -15,9 +16,27 @@ const git = (...args) =>
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   }).trim()
-try {
+async function main() {
+  const flags = process.argv.slice(2)
   if (
-    !process.stdin.isTTY ||
+    flags.length > 1 ||
+    flags.some((f) => !['--new', '--preflight', '--regression'].includes(f))
+  )
+    throw Error()
+  const regression = flags.includes('--regression')
+  if (!['chrome', 'chromium'].includes(channel)) throw Error()
+  if (
+    channel === 'chromium' &&
+    process.platform === 'darwin' &&
+    Number(release().split('.')[0]) < 23
+  ) {
+    console.error(
+      'For macOS 13 use QA_BROWSER=chrome npm run qa:hosted -- --preflight with installed Google Chrome.',
+    )
+    throw Error()
+  }
+  if (
+    (!process.stdin.isTTY && !flags.includes('--preflight')) ||
     process.env.DEBUG ||
     process.env.PWDEBUG ||
     process.env.PLAYWRIGHT_TRACE ||
@@ -26,23 +45,20 @@ try {
     process.env.CRYMTON_LOCAL_DEMO
   )
     throw Error()
+  browser = await chromium.launch(launch)
+  console.log(channel, browser.version())
+  if (flags.includes('--preflight')) {
+    const page = await browser.newPage()
+    await page.goto('about:blank')
+    console.log('Browser launch OK. No hosted connection attempted.')
+    return
+  }
   const branch = 'feature/crymton-production-v1'
-  if (git('branch', '--show-current') !== branch) throw Error()
   const revision = git('rev-parse', 'HEAD')
   if (
-    git(
-      'diff',
-      '--name-only',
-      'eda115dea894790d0559ebb28ee6443806c99d0b',
-      'HEAD',
-      '--',
-      'app',
-      'components',
-      'lib/live',
-      'supabase',
-      'proxy.ts',
-      'next.config.ts',
-    )
+    git('branch', '--show-current') !== branch ||
+    git('rev-parse', 'origin/' + branch) !== revision ||
+    git('status', '--porcelain')
   )
     throw Error()
   console.log(
@@ -54,26 +70,31 @@ try {
   )
   if (
     (await ask(
-      'Enter the first 12 characters of the deployed SHA to authorize synthetic writes, or Ctrl-C to stop.',
+      regression
+        ? 'Read-only regression of QA50ae9ac5da98. Enter the first 12 characters of the verified Preview SHA.'
+        : 'Enter the first 12 characters of the deployed SHA to authorize synthetic writes, or Ctrl-C to stop.',
     )) !== revision.slice(0, 12)
   )
     throw Error()
   const run = openRun(
-    resolve('.crymton-qa'),
+    resolve('.crymton-qa', regression ? 'regression/' + revision : '.'),
     revision,
-    process.argv.includes('--new'),
+    flags.includes('--new'),
+    regression,
   )
   console.log('Run', run.state.id, '•', run.dir)
   run.snapshot()
-  browser = await chromium.launch(launch)
   await exercise(browser, run, ask)
   if (run.state.results.some((x) => x !== 'PASS')) process.exitCode = 1
   console.log(
     'Review evidence/index.html and manual.txt. Only share the inspected evidence.zip.',
   )
+}
+try {
+  await main()
 } catch {
   console.error(
-    'Stopped safely. Check Git revision, interactive Terminal, debug flags, browser installation and the current run report. No raw errors exported.',
+    'Stopped safely. Check Git revision, interactive Terminal, debug flags, browser installation and the current run report. Use QA_BROWSER=chrome for installed Chrome or install bundled Chromium on supported systems. Rerun the same mode to resume. No raw errors exported.',
   )
   process.exitCode = 1
 } finally {

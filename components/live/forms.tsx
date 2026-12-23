@@ -96,7 +96,11 @@ export function Form({
       {id && <input type="hidden" name="id" value={id} />}
       {revision && <input type="hidden" name="revision" value={revision} />}
       {children}
-      <Button className={destructive ? 'danger' : ''} disabled={busy}>
+      <Button
+        aria-label={label || op}
+        className={destructive ? 'danger' : ''}
+        disabled={busy}
+      >
         {busy ? (
           <span role="status" className="processing">
             Saving record…
@@ -373,7 +377,8 @@ export function Editor({
           <option value="">Select {optional ? '(optional)' : ''}</option>
           {choices.map((r) => (
             <option key={r.id} value={r.id}>
-              {r.reference} · {r.name}
+              {r.reference}
+              {r.name === r.reference ? '' : ' · ' + r.name}
             </option>
           ))}
         </select>

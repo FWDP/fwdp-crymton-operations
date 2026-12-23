@@ -247,10 +247,24 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
       await act(b, 'reject')
       await db.exec('reset role')
       await query('select reminders()')
+      const counts = async () =>
+        await query(
+          "select count(*)::int n from notifications where event like 'Reminder %'",
+        )
+      const before = await counts()
+      assert.ok(before[0].n > 0)
+      await query('select reminders()')
+      assert.deepEqual(await counts(), before)
+      const [failed] = await query('select * from next_delivery()')
+      assert.ok(failed)
+      await query("update delivery_attempts set result='failed' where id=$1", [
+        failed.attempt,
+      ])
       const seen = new Set()
       for (let i = 0; i < 50; i++) {
         const [next] = await query('select * from next_delivery()')
         if (!next) break
+        assert.notEqual(next.message, failed.message)
         assert.equal(seen.has(next.message), false)
         seen.add(next.message)
         await query("update delivery_attempts set result='mock' where id=$1", [
@@ -258,6 +272,34 @@ test('migrations, RLS and transaction lifecycle', async (t) => {
         ])
       }
       assert.ok(seen.size > 0 && seen.size < 50)
+      for (let attempt = 2; attempt <= 4; attempt++) {
+        await query(
+          "update delivery_attempts set started=now()-interval '11 minutes' where notification=$1",
+          [failed.message],
+        )
+        const [retry] = await query('select * from next_delivery()')
+        assert.equal(retry.message, failed.message)
+        await query(
+          "update delivery_attempts set result='failed' where id=$1",
+          [retry.attempt],
+        )
+      }
+      await query(
+        "update delivery_attempts set started=now()-interval '11 minutes' where notification=$1",
+        [failed.message],
+      )
+      assert.deepEqual(await query('select * from next_delivery()'), [])
+      await login(0)
+      for (const table of ['history', 'audit']) {
+        await assert.rejects(
+          query('delete from ' + table + ' where false'),
+          /permission denied/,
+        )
+        await assert.rejects(
+          query('update ' + table + ' set actor=auth.uid() where false'),
+          /permission denied/,
+        )
+      }
     },
   )
   await t.test(
