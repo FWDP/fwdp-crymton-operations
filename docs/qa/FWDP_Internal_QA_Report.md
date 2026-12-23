@@ -1,5 +1,8 @@
 # FWDP internal QA | CRYMTON Phase 1
 
+**Latest private checkpoint • 65b59c4** — [Targeted recovery only](AUTH_RECOVERY.md). Current B login, rotation, code acceptance, keyboard, route denial and mail receipt verified. Prior and replay refusals require review. Expiry incomplete, continuity and final logout pending. QA-36 and QA-37 partial. Earlier instructions below are historical.
+
+
 **QA-36 remains partial.** [Operator correction](evidence/security/attempt-1a4eca3.json) supersedes the uncertain previous-password PASS. Code tests were skipped and the session check stopped at currentLogin. Use the [current-password-first procedure](MAC_HOSTED_QA.md). A generic refusal requires provider review. Retain all valid earlier evidence.
 
 

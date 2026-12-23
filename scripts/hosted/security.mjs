@@ -107,10 +107,23 @@ export function loadLifecycle(dir, revision, jwt, otp) {
   return { results, times, mark, done, write }
 }
 
+export function recoveryPlan(mode, done) {
+  if (!['expiry', 'session', 'logout', 'both'].includes(mode)) throw Error()
+  const continuity =
+    ['session', 'both'].includes(mode) && !done('afterLifetime')
+  return {
+    expiry: ['expiry', 'both'].includes(mode) && !done('expiredCode'),
+    continuity,
+    logout: mode !== 'expiry' && (continuity || !done('logout')),
+  }
+}
+
 export async function security(browser, ask, revision) {
-  const jwt = Number(process.env.QA_JWT_SECONDS),
-    otp = Number(process.env.QA_OTP_SECONDS)
-  const cooldown = Number(process.env.QA_RESEND_SECONDS)
+  const mode = process.env.QA_RECOVER
+  if (mode) recoveryPlan(mode, () => false)
+  const jwt = mode ? 3600 : Number(process.env.QA_JWT_SECONDS),
+    otp = mode ? 3600 : Number(process.env.QA_OTP_SECONDS)
+  const cooldown = mode ? 1 : Number(process.env.QA_RESEND_SECONDS)
   if (!validPeriod(jwt) || !validPeriod(otp) || !validPeriod(cooldown)) {
     console.log(
       'Set QA_RESEND_SECONDS, QA_JWT_SECONDS and QA_OTP_SECONDS to the real development resend interval, JWT and email OTP lifetimes in seconds.',
@@ -120,7 +133,10 @@ export async function security(browser, ask, revision) {
   console.log(
     'Use one Terminal only. Negative results always require private provider review, even on exit 0.',
   )
-  const dir = resolve('.crymton-qa/lifecycle', revision)
+  const dir = resolve(
+    mode ? '.crymton-qa/recovery' : '.crymton-qa/lifecycle',
+    revision,
+  )
   const { results, times, done, mark, write } = loadLifecycle(
     dir,
     revision,
@@ -371,7 +387,32 @@ export async function security(browser, ask, revision) {
       return
     }
     mark(key, 'INCOMPLETE')
+    const response = p
+      .waitForResponse(
+        (r) =>
+          r.request().method() === 'POST' && new URL(r.url()).origin === origin,
+        { timeout: 30000 },
+      )
+      .then(
+        (r) => r.status(),
+        () => null,
+      )
     await click(p, code ? 'Continue' : 'Sign in')
+    const status = await response
+    console.log(
+      key,
+      'Preview POST status',
+      status ?? 'unobserved',
+      new Date().toISOString(),
+    )
+    if (mode)
+      save(resolve(dir, 'preview-post-' + Date.now() + '.json'), {
+        revision,
+        utc: new Date().toISOString(),
+        key,
+        previewHttpStatus: status,
+      })
+    if (!status || status >= 400) throw Error()
     await p.waitForURL(
       (url) =>
         url.origin === origin &&
@@ -384,7 +425,7 @@ export async function security(browser, ask, revision) {
       p
         .locator('main [role=alert], main header, button[value=password]')
         .first(),
-    ).toBeVisible()
+    ).toBeVisible({ timeout: 20000 })
     here(p)
     if (await p.locator('main header,button[value=password]').count()) {
       mark(key, 'UNEXPECTED_ACCEPTANCE')
@@ -412,6 +453,69 @@ export async function security(browser, ask, revision) {
     }
   }
   try {
+    if (mode) {
+      const plan = recoveryPlan(mode, done)
+      if (!plan.expiry && !plan.logout) return true
+      const source = JSON.parse(
+        readFileSync(
+          new URL(
+            '../../docs/qa/evidence/security/65b59c4.json',
+            import.meta.url,
+          ),
+          'utf8',
+        ),
+      )
+      if (
+        source.revision !== '65b59c40c98799945664a21e921c0ad62b145190' ||
+        source.results.unusedMail !== 'PASS' ||
+        !(
+          Date.now() >=
+          Date.parse(source.eventsUTC.unusedMail) + otp * 1000 + 65000
+        )
+      )
+        throw Error()
+      const primary = await open('Recovery')
+      await login(primary, 'B (current)')
+      if (!done('currentLogin')) mark('currentLogin', 'PASS')
+      save(resolve(dir, 'session-' + Date.now() + '.json'), {
+        revision,
+        mode,
+        startedUTC: new Date().toISOString(),
+      })
+      const deadline = Date.now() + jwt * 1000 + 65000
+      // An interrupted expiry assertion must never discard the timed session.
+      async function continuity() {
+        if (plan.continuity) {
+          await until(deadline, 'Session lifetime')
+          await go(primary, '/')
+          if (await button(primary, 'Sign in').isVisible()) {
+            mark('afterLifetime', 'REAUTH_REQUIRED')
+            return false
+          }
+          await identity(primary)
+          mark('afterLifetime', 'PASS')
+        }
+        await logout(primary)
+        if (plan.logout) mark('logout', 'PASS')
+        return true
+      }
+      async function expiry() {
+        if (!plan.expiry) return true
+        const q = plan.continuity ? await open('Expiry') : primary
+        await negative(
+          q,
+          'expiredCode',
+          'Only after checking logs and ruling out acceptance and replacement, enter the ORIGINAL SECOND unused code from 23 December. No new email.',
+        )
+        return done('expiredCode')
+      }
+      if (!plan.continuity) {
+        await continuity()
+        return await expiry()
+      }
+      const outcomes = await Promise.allSettled([continuity(), expiry()])
+      return outcomes.every((r) => r.status === 'fulfilled' && r.value)
+    }
     const p = await open('Primary')
     if (!done('rotation') || revisit) {
       if (results.rotation === 'INCOMPLETE') {

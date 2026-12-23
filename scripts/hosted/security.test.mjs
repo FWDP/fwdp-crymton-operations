@@ -55,3 +55,49 @@ test('invalid settings and status text fail closed', (t) => {
   assert.throws(() => state.mark('currentLogin', 'private'))
   assert.throws(() => state.mark('private', 'PASS'))
 })
+
+import { recoveryPlan } from './security.mjs'
+test('targeted recovery never restarts a completed lifetime or replay', () => {
+  const nothing = () => false
+  assert.deepEqual(recoveryPlan('expiry', nothing), {
+    expiry: true,
+    continuity: false,
+    logout: false,
+  })
+  assert.deepEqual(
+    recoveryPlan('both', (k) => k === 'expiredCode'),
+    { expiry: false, continuity: true, logout: true },
+  )
+  assert.deepEqual(
+    recoveryPlan('both', (k) => k === 'afterLifetime'),
+    { expiry: true, continuity: false, logout: true },
+  )
+  assert.deepEqual(
+    recoveryPlan('both', () => true),
+    { expiry: false, continuity: false, logout: false },
+  )
+  assert.throws(() => recoveryPlan('reset', nothing))
+})
+
+import { evaluate } from './http-check.mjs'
+test('empty reads, leaked billing, generic HTTP errors and no-op success cannot qualify', () => {
+  const order = {
+    reference: 'QA50ae9ac5da98-Materials',
+    kind: 'purchase-orders',
+  }
+  const check = (rows) =>
+    evaluate(
+      ['projects', 'procurement'],
+      rows,
+      { status: 204 },
+      { status: 400, error: { code: 'P0001' } },
+    )
+  assert.equal(check([]).filtered, false)
+  assert.equal(check([order, { kind: 'billing' }]).filtered, false)
+  assert.deepEqual(check([order]), {
+    rolePolicy: true,
+    filtered: true,
+    updateDenied: false,
+    collectionRefusal: false,
+  })
+})

@@ -1,5 +1,8 @@
 # QA progress and recovery
 
+**Latest private checkpoint • 65b59c4** — [Targeted recovery only](AUTH_RECOVERY.md). Current B login, rotation, code acceptance, keyboard, route denial and mail receipt verified. Prior and replay refusals require review. Expiry incomplete, continuity and final logout pending. QA-36 and QA-37 partial. Earlier instructions below are historical.
+
+
 **QA-36 remains partial.** [Operator correction](evidence/security/attempt-1a4eca3.json) supersedes the uncertain previous-password PASS. Code tests were skipped and the session check stopped at currentLogin. Use the [current-password-first procedure](MAC_HOSTED_QA.md). A generic refusal requires provider review. Retain all valid earlier evidence.
 
 
@@ -164,3 +167,11 @@ Operator stopped at currentLogin and subsequently remembered the current passwor
 ### Runner verification • current-password-first flow
 
 Node 22.24.0 passed 5/5 hosted runner unit tests and targeted ESLint. Isolated Chromium rehearsals using local simulated Auth and shortened timing covered the optional change with a pause before saving, and the unchanged default with a stop before expired submission. Resuming reused the second message, repeated only necessary authentication and the live session wait, completed logout and sent no third message. Completed reruns produced no additional requests. These simulations do not demonstrate hosted expiry, token renewal or real password rejection. The workbook preserves all existing cell values except the QA-36 action and adds the attempt correction. No frozen application or schema changes since 9cf39a1. Resume on Mac using MAC_HOSTED_QA.md and return only the sanitized lifecycle report and private review conclusions. QA-36 and direct HTTP evidence remain open.
+
+### 65b59c4 • interrupted private run
+
+Preserved the [original upload](evidence/security/65b59c4.json). Snapshot ends 2026-12-23 16:25:51.521 UTC with expiredCode PENDING. Later Terminal screenshot shows INCOMPLETE, afterLifetime and logout PENDING. Prior password and replay are refusals awaiting provider review. Preserve verified login A, rotation, current login B, recovery acceptance, keyboard, route and second mail. The buffered OTP deadline was 17:26:56.521 UTC. The runner checkpoints before click, tests the primary context only after the expiry branch returns and closes both on error. No proof of provider receipt, renewal or final logout. No private provider log access in Cloud. Keep QA-36 and QA-37 partial.
+
+### Targeted recovery tools
+
+Seven runner tests and targeted ESLint passed. Synthetic PGlite audit data returned exactly one expected refresh candidate. The Logs Explorer filter, macOS dialogs, live HTTP probes and protected session remain unexecuted here. Review original event correlation before choosing recovery. No account, application, schema or financial changes. Separate results under .crymton-qa/recovery and .crymton-qa/http. No automatic clearance.

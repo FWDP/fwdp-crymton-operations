@@ -1,5 +1,8 @@
 # Private security closeout on Mac
 
+**Latest private checkpoint • 65b59c4** — [Targeted recovery only](AUTH_RECOVERY.md). Current B login, rotation, code acceptance, keyboard, route denial and mail receipt verified. Prior and replay refusals require review. Expiry incomplete, continuity and final logout pending. QA-36 and QA-37 partial. Earlier instructions below are historical.
+
+
 Use only QA50ae9ac5da98-Disposable (Requesting Personnel) and its authorized inbox. Preserve previous evidence. The historical previous-password PASS is inconclusive. No new employee, SQL, business email or financial replay is needed.
 
 ## Prepare once

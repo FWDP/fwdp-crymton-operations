@@ -1,0 +1,12 @@
+-- Supabase Logs Explorer, development project only. Use UTC time picker
+-- 2026-12-23 16:15 to 18:00. Events are candidates across the project.
+select timestamp, m.path, m.status,
+case
+ when timestamp between timestamp('2026-12-23 16:18:20+00') and timestamp('2026-12-23 16:19:10+00') and m.path='/token' then 'rotation / prior'
+ when timestamp between timestamp('2026-12-23 16:23:00+00') and timestamp('2026-12-23 16:24:30+00') and m.path='/verify' then 'accept / replay'
+ when timestamp >= timestamp('2026-12-23 17:26:56+00') and m.path='/verify' then 'expired candidate'
+ when timestamp >= timestamp('2026-12-23 17:24:36+00') and m.path='/token' then 'renewal candidate'
+ else 'context' end as checkpoint
+from auth_logs cross join unnest(metadata) as m
+where m.path in ('/recover','/verify','/token','/logout','/user')
+order by timestamp asc limit 500
