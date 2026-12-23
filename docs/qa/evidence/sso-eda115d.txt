@@ -1,0 +1,11 @@
+2026-12-23 07:01 UTC | Protected Preview check
+Remote feature/crymton-production-v1 eda115dea894790d0559ebb28ee6443806c99d0b
+Local starting checkpoint b651fe7, clean tree
+GitHub Vercel success ARg4tig7hdLFW93qCMhjqrLYPLn3
+Latest Cloud configuration active, vercel.com effective.
+Preview GET / CONNECT 200, HTTP 302 to vercel.com
+Vercel CONNECT 200, HTTP 307 relative redirect, HTTP 200
+Independent HTML title check confirmed Vercel login.
+No subsequent hostname denial observed. Identity provider and MFA steps untested.
+Chrome listed by Cloud browser inventory. Both tab attempts failed with Browser Use could not read requirements.
+No authorized protected session observed. No CRYMTON or Mac session accessed.
