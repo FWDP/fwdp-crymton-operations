@@ -1,6 +1,13 @@
 # QA progress and recovery
 
-## 24 December 2026 • Hold for session attribution
+## READY FOR CLIENT UAT — Internal QA Cleared and UI/UX Finalized.
+
+[Controlling decision and release limits](UAT_CLEARANCE.md) • 24 December 2026. Restart and reuse resolved second issuance. Verified local logout, later grant unattributed. Protected synthetic UAT only. No further lifecycle run requested.
+
+## Superseded history
+
+
+### 24 December 2026 • Earlier hold for session attribution
 
 [Authentication review](evidence/security/558d15b-review.md) at 558d15b supersedes the checkpoints below. Local logout and dashboard denial passed. The 02:05:54 grant has no session attribution in the supplied data. Verify the second delivery time while reviewing provider events. [Optional read-only correlation](../../scripts/staging-session-correlation.sql) is limited to available audit fields. Do not repeat the workflow. Frozen source hashes matched. No production changes or client release.
 
@@ -199,3 +206,7 @@ Eight hosted-runner unit tests passed, targeted ESLint clean. Isolated Chromium 
 Original JSON preserved. [UTC reconciliation](evidence/security/558d15b-review.md) confirms former-password and replay refusal, post-lifetime Dashboard and local logout. Review later refresh attribution and the second issuance timestamp privately before closing the gate. No application tests repeated.
 
 Workbook, register and validation reports updated. Workbook ZIP integrity and reopening verified. The optional development SELECT returned UNKNOWN, SAME SESSION CANDIDATE and DISTINCT SESSION CANDIDATE correctly on synthetic inputs only. Await the private event relationship. Not a confirmed application defect.
+
+### Final decision • client testing only
+
+Operator confirmed restart, use of the already delivered second code and no replacement. Application-scoped logout verified. 02:05:54 remains unattributed and is recorded for release review. See UAT_CLEARANCE.md. Protected synthetic UAT cleared. Frozen source unchanged. No production actions. Client pack includes a 16-page illustrated manual, two-page illustrated quick start, 32 untouched UAT scenarios with five calculated balances, and one-page acceptance form. PDF page checks, DOCX opening, workbook formulas and archive checks completed. No client acceptance asserted.

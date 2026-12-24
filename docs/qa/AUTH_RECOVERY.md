@@ -1,5 +1,12 @@
 # Security evidence recovery for 65b59c4
 
+## READY FOR CLIENT UAT — Internal QA Cleared and UI/UX Finalized.
+
+[Controlling decision and release limits](UAT_CLEARANCE.md) • 24 December 2026. Restart and reuse resolved second issuance. Verified local logout, later grant unattributed. Protected synthetic UAT only. No further lifecycle run requested.
+
+## Superseded history
+
+
 **Current decision • NOT READY** — [Purchasing evidence](evidence/security/159b8a9.json) reconciled. QA-37 scoped HTTP checks passed. Use [final authentication only](FINAL_AUTH.md) for QA-36. Supersedes the recovery procedures and gate assessments below.
 
 

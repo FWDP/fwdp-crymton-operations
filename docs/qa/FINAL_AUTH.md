@@ -1,5 +1,12 @@
 # Internal final authentication session
 
+## READY FOR CLIENT UAT — Internal QA Cleared and UI/UX Finalized.
+
+[Controlling decision and release limits](UAT_CLEARANCE.md) • 24 December 2026. Restart and reuse resolved second issuance. Verified local logout, later grant unattributed. Protected synthetic UAT only. No further lifecycle run requested.
+
+## Superseded history
+
+
 ## Purchasing disposition
 
 The [operator record](evidence/security/159b8a9.json) covers the 159b8a9 runner. Only Materials was visible in the controlled pair. SQL confirmed both records in one project. Migration 002 requires assignment plus procurement for purchase orders and finance for invoices. The observed Purchasing profile had procurement and projects without finance or pay, consistent with migration 001. The contradictory update filter returned 403 / 42501 and SQL independently confirmed the missing UPDATE grant. Migration 003 checks projects, then maps collections to pay and rejects missing permission before project and transaction field validation. The reported P0001 is consistent with this order. The incomplete payload alone could not distinguish validation from role refusal. The role, SQL and HTTP observations together satisfy this scoped check. No valid financial write attempted. SDK local sign-out succeeded. Preserve the original 50f33ca partial assessment separately.

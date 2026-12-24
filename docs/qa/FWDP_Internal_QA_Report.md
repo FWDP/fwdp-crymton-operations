@@ -1,6 +1,13 @@
 # FWDP internal QA | CRYMTON Phase 1
 
-## 24 December 2026 • Hold for session attribution
+## READY FOR CLIENT UAT — Internal QA Cleared and UI/UX Finalized.
+
+[Controlling decision and release limits](UAT_CLEARANCE.md) • 24 December 2026. Restart and reuse resolved second issuance. Verified local logout, later grant unattributed. Protected synthetic UAT only. No further lifecycle run requested.
+
+## Superseded history
+
+
+### 24 December 2026 • Earlier hold for session attribution
 
 [Authentication review](evidence/security/558d15b-review.md) at 558d15b supersedes the checkpoints below. Local logout and dashboard denial passed. The 02:05:54 grant has no session attribution in the supplied data. Verify the second delivery time while reviewing provider events. [Optional read-only correlation](../../scripts/staging-session-correlation.sql) is limited to available audit fields. Do not repeat the workflow. Frozen source hashes matched. No production changes or client release.
 

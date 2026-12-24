@@ -18,3 +18,11 @@ The primary browser and expiry window were independent Playwright contexts. Only
 Compare session attribution privately for the successful refresh grants and logout. A distinct session is compatible with local logout. The same session requires investigation before clearance. Absence of recorded identifiers cannot prove either. Verify the second issuance by its exact request time and lack of replacement. Do not rerun the lifecycle or share identifiers.
 
 The final mode omits loginA, rotation, keyboard and restrictedRoute. Use the [earlier results](65b59c4.json) for those four passes. Retain [Purchasing](159b8a9.json), previously verified hosted workflows, migration 007, recovery and UI freeze evidence. Business mail, managed recovery and production release remain separate.
+
+## Final disposition after operator clarification
+
+The operator confirmed the second email was issued at 00:55:00 and the first process stopped at unusedMail INCOMPLETE. On restart, the operator authenticated again and selected use. The request helper returns without sending when use is selected. The 00:58:51.078 event is the receipt checkpoint, not another issuance. No replacement or intervening use. Expiry PASS after 4,241 seconds. The earlier timestamp question is resolved.
+
+The operator confirmed session attribution is unavailable. The restart also means earlier sign-ins existed, but none can be assigned the additional refresh from these records. Local logout, HTTP 204 and fresh Dashboard denial satisfy the defined application logout test. The extra grant is neither proof of a failed logout nor proof of a different session. Do not claim all sessions were revoked. Track session attribution as a release follow-up. Before production establish private event correlation and verify session-scoped revocation in isolation. Escalate immediately and suspend UAT if evidence ties renewed access to the signed-out session.
+
+QA-36 closed for protected synthetic testing. The earlier conservative hold is superseded following review of the actual local-scope acceptance criterion, the restart and confirmed input sequence.
