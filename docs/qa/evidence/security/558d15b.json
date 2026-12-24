@@ -1,0 +1,37 @@
+{
+  "revision": "558d15ba06672526eb0ed5ce864dd044ad4e9616",
+  "updatedUTC": "2026-12-24T02:05:41.979Z",
+  "operatorConfiguredSeconds": {
+    "jwt": 3600,
+    "otp": 3600
+  },
+  "results": {
+    "recovery": "PASS",
+    "sentAt": "PASS",
+    "codeAccepted": "PASS",
+    "consumedCode": "REFUSED_REVIEW_REQUIRED",
+    "loginA": "PENDING",
+    "rotation": "PENDING",
+    "previousPassword": "REFUSED_REVIEW_REQUIRED",
+    "currentLogin": "PASS",
+    "keyboard": "PENDING",
+    "restrictedRoute": "PENDING",
+    "unusedMail": "PASS",
+    "expiredCode": "REFUSED_REVIEW_REQUIRED",
+    "afterLifetime": "PASS",
+    "logout": "PASS"
+  },
+  "eventsUTC": {
+    "recovery": "2026-12-24T00:50:08.810Z",
+    "sentAt": "2026-12-24T00:45:30.855Z",
+    "codeAccepted": "2026-12-24T00:50:43.300Z",
+    "consumedCode": "2026-12-24T00:51:54.314Z",
+    "previousPassword": "2026-12-24T00:41:49.696Z",
+    "currentLogin": "2026-12-24T00:58:42.221Z",
+    "unusedMail": "2026-12-24T00:58:51.078Z",
+    "afterLifetime": "2026-12-24T02:00:05.081Z",
+    "logout": "2026-12-24T02:00:08.303Z",
+    "expiredCode": "2026-12-24T02:05:41.979Z"
+  },
+  "scope": "Application observations only. Match refusals, issuance and refresh to private Auth logs. No automatic clearance."
+}

@@ -1,5 +1,12 @@
 # QA progress and recovery
 
+## 24 December 2026 • Hold for session attribution
+
+[Authentication review](evidence/security/558d15b-review.md) at 558d15b supersedes the checkpoints below. Local logout and dashboard denial passed. The 02:05:54 grant has no session attribution in the supplied data. Verify the second delivery time while reviewing provider events. [Optional read-only correlation](../../scripts/staging-session-correlation.sql) is limited to available audit fields. Do not repeat the workflow. Frozen source hashes matched. No production changes or client release.
+
+### Historical checkpoints
+
+
 **Current decision • NOT READY** — [Purchasing evidence](evidence/security/159b8a9.json) reconciled. QA-37 scoped HTTP checks passed. Use [final authentication only](FINAL_AUTH.md) for QA-36. Supersedes the recovery procedures and gate assessments below.
 
 
@@ -186,3 +193,9 @@ Operator reports all five HTTP checks true, matching_profiles 1, same_project tr
 ### Final mode rehearsal
 
 Eight hosted-runner unit tests passed, targeted ESLint clean. Isolated Chromium with synthetic Auth and shortened timers paused before first consent, resumed with exactly two simulated messages, no password changes, three refusals, Dashboard continuity and logout. Completed rerun issued no further messages. No live email sent. Await the Mac final-auth report and provider corroboration. Historical keyboard, route, A and rotation remain outside this mode.
+
+### 558d15b • hosted authentication evidence received
+
+Original JSON preserved. [UTC reconciliation](evidence/security/558d15b-review.md) confirms former-password and replay refusal, post-lifetime Dashboard and local logout. Review later refresh attribution and the second issuance timestamp privately before closing the gate. No application tests repeated.
+
+Workbook, register and validation reports updated. Workbook ZIP integrity and reopening verified. The optional development SELECT returned UNKNOWN, SAME SESSION CANDIDATE and DISTINCT SESSION CANDIDATE correctly on synthetic inputs only. Await the private event relationship. Not a confirmed application defect.
