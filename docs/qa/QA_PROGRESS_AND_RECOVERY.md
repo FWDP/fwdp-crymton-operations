@@ -1,5 +1,8 @@
 # QA progress and recovery
 
+**Current decision • NOT READY** — [Purchasing evidence](evidence/security/159b8a9.json) reconciled. QA-37 scoped HTTP checks passed. Use [final authentication only](FINAL_AUTH.md) for QA-36. Supersedes the recovery procedures and gate assessments below.
+
+
 **Latest private checkpoint • 65b59c4** — [Targeted recovery only](AUTH_RECOVERY.md). Current B login, rotation, code acceptance, keyboard, route denial and mail receipt verified. Prior and replay refusals require review. Expiry incomplete, continuity and final logout pending. QA-36 and QA-37 partial. Earlier instructions below are historical.
 
 
@@ -175,3 +178,11 @@ Preserved the [original upload](evidence/security/65b59c4.json). Snapshot ends 2
 ### Targeted recovery tools
 
 Seven runner tests and targeted ESLint passed. Synthetic PGlite audit data returned exactly one expected refresh candidate. The Logs Explorer filter, macOS dialogs, live HTTP probes and protected session remain unexecuted here. Review original event correlation before choosing recovery. No account, application, schema or financial changes. Separate results under .crymton-qa/recovery and .crymton-qa/http. No automatic clearance.
+
+### 159b8a9 • Purchasing reconciled
+
+Operator reports all five HTTP checks true, matching_profiles 1, same_project true and update_grant_absent true. QA-37 targeted HTTP evidence accepted with the reviewed grants, role and transact guard. No repeat. B authenticated, original second code withheld. Current Auth logs show /token 200 and /logout 204 around 00:26 and 00:30 UTC December 24. No historical provider attribution or post-lifetime conclusion. QA-36 remains partial.
+
+### Final mode rehearsal
+
+Eight hosted-runner unit tests passed, targeted ESLint clean. Isolated Chromium with synthetic Auth and shortened timers paused before first consent, resumed with exactly two simulated messages, no password changes, three refusals, Dashboard continuity and logout. Completed rerun issued no further messages. No live email sent. Await the Mac final-auth report and provider corroboration. Historical keyboard, route, A and rotation remain outside this mode.

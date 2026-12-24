@@ -101,3 +101,30 @@ test('empty reads, leaked billing, generic HTTP errors and no-op success cannot 
     collectionRefusal: false,
   })
 })
+
+import { sharedDeadline } from './security.mjs'
+test('one wait covers both lifetimes and resume excludes completed timers', () => {
+  const times = { currentLogin: 1000, unusedMail: 21000 }
+  const both = recoveryPlan('both', () => false)
+  assert.equal(sharedDeadline(both, times, 3600, 3600), 3686000)
+  assert.equal(sharedDeadline(both, times, 7200, 3600), 7266000)
+  assert.equal(
+    sharedDeadline(
+      recoveryPlan('both', (k) => k === 'expiredCode'),
+      times,
+      3600,
+      3600,
+    ),
+    3666000,
+  )
+  assert.equal(
+    sharedDeadline(
+      recoveryPlan('both', () => true),
+      {},
+      3600,
+      3600,
+    ),
+    0,
+  )
+  assert.throws(() => sharedDeadline(both, {}, 3600, 3600))
+})

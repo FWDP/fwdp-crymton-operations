@@ -1,0 +1,9 @@
+{
+  "source": "Operator report, no raw HTTP or provider logs imported",
+  "revision": "159b8a94a0beef603c2d54b65ff70c803d82dfb1",
+  "sql": {"matching_profiles":1,"same_project":true,"update_grant_absent":true,"refresh_candidates":0,"timeline":null},
+  "http": {"result":"REVIEW_WITH_SQL_AND_ROLE_EVIDENCE","rolePolicy":true,"filtered":true,"updateDenied":true,"collectionRefusal":true,"logout":true},
+  "purchasingAssessment": "PASS for the scoped HTTP tests together with reviewed grants, rights and transact guard order. Generic refusal alone does not identify the failure cause.",
+  "auth": {"currentLogin":"PASS","originalExpiredCode":"WITHHELD","currentLogging":"OPERATIONAL","historicalLogs":"UNAVAILABLE","observationsUTC":["2026-12-24 00:26 /token 200","2026-12-24 00:30 /logout 204"]},
+  "continuity":"UNVERIFIED"
+}

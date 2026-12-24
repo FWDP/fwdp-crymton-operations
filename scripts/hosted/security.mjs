@@ -118,12 +118,23 @@ export function recoveryPlan(mode, done) {
   }
 }
 
+export function sharedDeadline(plan, times, jwt, otp) {
+  const deadline = Math.max(
+    plan.continuity ? times.currentLogin + jwt * 1000 + 65000 : 0,
+    plan.expiry ? times.unusedMail + otp * 1000 + 65000 : 0,
+  )
+  if (!Number.isSafeInteger(deadline)) throw Error()
+  return deadline
+}
+
 export async function security(browser, ask, revision) {
   const mode = process.env.QA_RECOVER
-  if (mode) recoveryPlan(mode, () => false)
+  const finalAuth = mode === 'final'
+  if (mode && !finalAuth) recoveryPlan(mode, () => false)
   const jwt = mode ? 3600 : Number(process.env.QA_JWT_SECONDS),
     otp = mode ? 3600 : Number(process.env.QA_OTP_SECONDS)
-  const cooldown = mode ? 1 : Number(process.env.QA_RESEND_SECONDS)
+  const cooldown =
+    mode && !finalAuth ? 1 : Number(process.env.QA_RESEND_SECONDS)
   if (!validPeriod(jwt) || !validPeriod(otp) || !validPeriod(cooldown)) {
     console.log(
       'Set QA_RESEND_SECONDS, QA_JWT_SECONDS and QA_OTP_SECONDS to the real development resend interval, JWT and email OTP lifetimes in seconds.',
@@ -134,7 +145,11 @@ export async function security(browser, ask, revision) {
     'Use one Terminal only. Negative results always require private provider review, even on exit 0.',
   )
   const dir = resolve(
-    mode ? '.crymton-qa/recovery' : '.crymton-qa/lifecycle',
+    finalAuth
+      ? '.crymton-qa/final-auth'
+      : mode
+        ? '.crymton-qa/recovery'
+        : '.crymton-qa/lifecycle',
     revision,
   )
   const { results, times, done, mark, write } = loadLifecycle(
@@ -311,6 +326,23 @@ export async function security(browser, ask, revision) {
     )
     if (!(await p.locator('[name=password]').evaluate((e) => !e.value)))
       throw Error()
+    if (finalAuth) {
+      const consent = key === 'recovery' ? 'send-first' : 'send-second'
+      if (
+        (await ask(
+          'Type ' +
+            consent +
+            ' to authorize ONE controlled recovery email now. Anything else pauses.',
+        )) !== consent
+      )
+        throw Error()
+      here(p)
+      if (
+        (await p.locator('[name=email]').inputValue()).trim() !== email ||
+        (await p.locator('[name=password]').inputValue())
+      )
+        throw Error()
+    }
     if (key === 'recovery') mark('sentAt', 'INCOMPLETE')
     mark(key, 'INCOMPLETE')
     await click(p, 'Send reset code')
@@ -453,6 +485,83 @@ export async function security(browser, ask, revision) {
     }
   }
   try {
+    if (finalAuth) {
+      const plan = recoveryPlan('both', done)
+      if (!plan.expiry && !plan.logout)
+        return done('previousPassword') && done('consumedCode')
+      const p = await open('Primary')
+      if (!done('previousPassword') || !done('consumedCode')) {
+        await login(p, 'B (current)')
+        await logout(p)
+        await negative(
+          p,
+          'previousPassword',
+          'Enter verified FORMER A once. Never guess.',
+        )
+        if (!done('previousPassword')) return false
+        if (!done('codeAccepted')) {
+          await recover(p)
+          mark('codeAccepted', 'PASS')
+          await logout(p)
+        }
+        await negative(
+          p,
+          'consumedCode',
+          'Immediately re-enter the exact FIRST fresh code just accepted.',
+        )
+        if (!done('consumedCode')) return false
+      }
+      // Verify the mailbox after any resume. Both windows stay independent.
+      const q = plan.expiry ? await open('Fresh expiry') : null
+      if (plan.expiry && !done('unusedMail')) {
+        if (!email) {
+          await login(p, 'B (current)')
+          await logout(p)
+        }
+        await until(
+          Math.max(times.recovery || 0, times.unusedMail || 0) +
+            cooldown * 1000 +
+            1000,
+          'Resend cooldown',
+        )
+      }
+      if (plan.logout || !email) {
+        await login(p, 'B (current)')
+        if (plan.continuity) mark('currentLogin', 'PASS')
+        if (!plan.logout) await logout(p)
+      }
+      if (plan.expiry && !done('unusedMail')) await request(q, 'unusedMail')
+      await until(
+        sharedDeadline(plan, times, jwt, otp),
+        'Combined expiry and continuity',
+      )
+      async function checkSession() {
+        if (!plan.logout) return true
+        if (plan.continuity) {
+          await go(p, '/')
+          if (await button(p, 'Sign in').isVisible()) {
+            mark('afterLifetime', 'REAUTH_REQUIRED')
+            return false
+          }
+          await identity(p)
+          mark('afterLifetime', 'PASS')
+        }
+        await logout(p)
+        mark('logout', 'PASS')
+        return true
+      }
+      async function checkExpiry() {
+        if (!plan.expiry) return true
+        await negative(
+          q,
+          'expiredCode',
+          'Enter ONLY the fresh SECOND unused code from this run. Confirm no use or replacement.',
+        )
+        return done('expiredCode')
+      }
+      const outcomes = await Promise.allSettled([checkSession(), checkExpiry()])
+      return outcomes.every((r) => r.status === 'fulfilled' && r.value)
+    }
     if (mode) {
       const plan = recoveryPlan(mode, done)
       if (!plan.expiry && !plan.logout) return true

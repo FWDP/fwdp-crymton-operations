@@ -1,5 +1,8 @@
 # Security evidence recovery for 65b59c4
 
+**Current decision • NOT READY** — [Purchasing evidence](evidence/security/159b8a9.json) reconciled. QA-37 scoped HTTP checks passed. Use [final authentication only](FINAL_AUTH.md) for QA-36. Supersedes the recovery procedures and gate assessments below.
+
+
 Use the protected feature Preview and development gfxnotuborjctcgrbiua only. No business mail, new recovery, password change, database migrations or full suite. Keep the original local evidence. Do not rerun the previous command without a recovery mode.
 
 ## 1. Check evidence before repeating anything
